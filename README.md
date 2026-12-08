@@ -52,6 +52,8 @@ A interface tem português e inglês, escolhido por usuário.
 
 ## Telas
 
+![Navegando pelo app](docs/imagens/navegacao.gif)
+
 | Transações | Análises |
 |---|---|
 | ![Transações](docs/imagens/transacoes.png) | ![Análises](docs/imagens/analises.png) |
@@ -61,6 +63,10 @@ A interface tem português e inglês, escolhido por usuário.
 No celular, instalado como app. À direita, o modo offline usando a cópia guardada no aparelho:
 
 ![Celular e modo offline](docs/imagens/celular.png)
+
+Sem internet: o gasto lançado fica "aguardando envio" e vai para o banco sozinho quando a conexão volta.
+
+<img src="docs/imagens/offline.gif" alt="Gasto lançado offline e enviado quando a conexão volta" width="360">
 
 Todos os dados das imagens são fictícios.
 

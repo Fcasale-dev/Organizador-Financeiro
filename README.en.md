@@ -52,6 +52,8 @@ The interface is available in Portuguese and English, chosen per user.
 
 ## Screenshots
 
+![Using the app](docs/imagens/navegacao.gif)
+
 | Transactions | Analytics |
 |---|---|
 | ![Transactions](docs/imagens/transacoes.png) | ![Analytics](docs/imagens/analises.png) |
@@ -61,6 +63,10 @@ The interface is available in Portuguese and English, chosen per user.
 On a phone, installed as an app. On the right, offline mode using the copy stored on the device:
 
 ![Phone and offline mode](docs/imagens/celular.png)
+
+Offline: an expense added without a connection shows up as "waiting to sync" and is saved to the database once the connection returns.
+
+<img src="docs/imagens/offline.gif" alt="Expense added offline and synced when the connection returns" width="360">
 
 The screenshots use fictitious data and the Portuguese interface.
 
