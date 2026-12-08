@@ -2,6 +2,8 @@
 
 [Português](README.md) · English
 
+[![Tests](https://github.com/Fcasale-dev/Organizador-Financeiro/actions/workflows/testes.yml/badge.svg)](https://github.com/Fcasale-dev/Organizador-Financeiro/actions/workflows/testes.yml) [![Dependencies](https://github.com/Fcasale-dev/Organizador-Financeiro/actions/workflows/dependencias.yml/badge.svg)](https://github.com/Fcasale-dev/Organizador-Financeiro/actions/workflows/dependencias.yml)
+
 A personal finance organizer built around Brazilian bank statements. It takes checking account statements and credit card bills as PDF, Pix and boleto receipts, and photos of store receipts (notas fiscais), and turns them into categorized transactions with a monthly budget, charts and reports. It runs in the browser or installed on a phone, and keeps working offline.
 
 ![Dashboard](docs/imagens/dashboard.png)
@@ -106,11 +108,34 @@ front/                  pages, styles, scripts, icons, manifest and service work
 back-end/finance-api/   Spring Boot API (Maven)
   db/schema.sql         creates the database from scratch
   db/migracoes/         numbered migrations
+  src/test/             back-end and security tests, fictitious PDFs
+front/testes/           front-end tests
+.github/workflows/      tests and dependency scanning on GitHub Actions
 documentacao/
   GUIA-DO-PROGRAMADOR.txt   technical reference (Portuguese)
 ```
 
 Code, identifiers and technical docs are in Portuguese.
+
+## Tests
+
+Every push runs four test suites on GitHub Actions:
+
+- **Back-end (175 tests, JUnit):** parsing statements, card bills and receipts from fictitious PDFs generated for the tests, de-duplication, categorization, totals rules, refunds, TOTP checked against the RFC 6238 test vectors, and secret encryption.
+- **Security (30 tests):** start the API against a throwaway MySQL and attack it over HTTP. Among others: a user trying to read or delete another user's data, forged tokens or tokens signed with another key, cookies without the anti-CSRF header, login brute force, a spoofed X-Forwarded-For IP, a file disguised as a PDF, HTML in descriptions and the same offline expense sent twice.
+- **Front-end (77 tests, node:test):** totals rules, amount formatting, offline mode with a simulated IndexedDB, and the list of files cached by the service worker.
+- **Migrations:** an old database with every migration applied must end up identical to one created by `schema.sql`, with no data loss.
+
+The totals rules exist on both sides, in the back-end report and in the screens, and a shared file of fictitious cases makes sure both reach the same numbers. Every week, and on every push, Trivy scans the `.jar` libraries for known vulnerabilities (CVE). No test calls an external service: Gemini, the CNPJ lookup and e-mail are mocked.
+
+To run them locally (the last three need Docker):
+
+```
+cd back-end/finance-api && ./mvnw test   # back-end
+./testar-seguranca.sh                    # security
+./testar-migracoes.sh                    # migrations
+../../front/testar-front.sh              # front-end
+```
 
 ## Running locally
 
@@ -120,6 +145,7 @@ You need JDK 21 and MySQL 8.4.
 2. Copy `back-end/finance-api/.env.exemplo` to `.env` and fill it in.
 3. Start the API with `back-end/finance-api/iniciar-api-linux.sh` (or `iniciar-api-windows.bat`); it listens on `127.0.0.1:8080`.
 4. Serve the `front/` folder on port 5500 (VS Code's Live Server works).
+5. Optional: `bash scripts/carregar-teste.sh tudo` uploads the fictitious statements and receipts used by the tests to your account, so the screens have data.
 
 Endpoints, domain rules, configuration and security details are in the [developer guide](documentacao/GUIA-DO-PROGRAMADOR.txt) (Portuguese).
 

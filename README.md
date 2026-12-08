@@ -2,6 +2,8 @@
 
 Português · [English](README.en.md)
 
+[![Testes](https://github.com/Fcasale-dev/Organizador-Financeiro/actions/workflows/testes.yml/badge.svg)](https://github.com/Fcasale-dev/Organizador-Financeiro/actions/workflows/testes.yml) [![Dependências](https://github.com/Fcasale-dev/Organizador-Financeiro/actions/workflows/dependencias.yml/badge.svg)](https://github.com/Fcasale-dev/Organizador-Financeiro/actions/workflows/dependencias.yml)
+
 Organizador financeiro pessoal pensado para os extratos de bancos brasileiros. Recebe o extrato e a fatura do cartão em PDF, comprovantes de Pix e boleto e fotos de nota fiscal, e transforma tudo em transações categorizadas, com orçamento mensal, gráficos e relatórios. Roda no navegador ou instalado no celular, e continua funcionando sem internet.
 
 ![Dashboard](docs/imagens/dashboard.png)
@@ -106,8 +108,31 @@ front/                  páginas, estilos, scripts, ícones, manifest e service 
 back-end/finance-api/   API Spring Boot (Maven)
   db/schema.sql         cria o banco do zero
   db/migracoes/         migrações numeradas
+  src/test/             testes do back-end e de segurança, PDFs fictícios
+front/testes/           testes do front-end
+.github/workflows/      testes e verificação de dependências no GitHub Actions
 documentacao/
   GUIA-DO-PROGRAMADOR.txt   referência técnica
+```
+
+## Testes
+
+A cada push, o GitHub Actions roda quatro conjuntos de testes:
+
+- **Back-end (175 testes, JUnit):** leitura de extrato, fatura e comprovantes a partir de PDFs fictícios gerados para os testes, deduplicação, categorização, regras de totais, reembolso, TOTP conferido com os vetores da RFC 6238 e a cifra do segredo.
+- **Segurança (30 testes):** sobem a API contra um MySQL descartável e atacam por HTTP. Entre outros: um usuário tentando ler ou apagar dados de outro, token inventado ou assinado com outra chave, cookie sem o cabeçalho anti-CSRF, força bruta no login, IP falsificado no X-Forwarded-For, arquivo disfarçado de PDF, HTML na descrição e reenvio do mesmo gasto offline.
+- **Front-end (77 testes, node:test):** regras de totais, formatação de valores, modo offline com um IndexedDB simulado e a lista de arquivos guardados pelo service worker.
+- **Migrações:** um banco antigo com todas as migrações aplicadas precisa ficar idêntico ao criado pelo `schema.sql`, sem perder dados.
+
+As regras de totais existem nos dois lados, no relatório do back-end e nas telas, e um arquivo de casos fictícios em comum garante que os dois chegam aos mesmos números. Toda semana, e a cada push, o Trivy procura falhas conhecidas (CVE) nas bibliotecas do `.jar`. Nenhum teste chama serviço externo: Gemini, consulta de CNPJ e e-mail são simulados.
+
+Para rodar na sua máquina (os três últimos usam Docker):
+
+```
+cd back-end/finance-api && ./mvnw test   # back-end
+./testar-seguranca.sh                    # segurança
+./testar-migracoes.sh                    # migrações
+../../front/testar-front.sh              # front-end
 ```
 
 ## Rodando localmente
@@ -118,6 +143,7 @@ Precisa de JDK 21 e MySQL 8.4.
 2. Copie `back-end/finance-api/.env.exemplo` para `.env` e preencha.
 3. Suba a API com `back-end/finance-api/iniciar-api-linux.sh` (ou `iniciar-api-windows.bat`); ela escuta em `127.0.0.1:8080`.
 4. Sirva a pasta `front/` na porta 5500 (o Live Server do VS Code resolve).
+5. Opcional: `bash scripts/carregar-teste.sh tudo` envia os extratos e comprovantes fictícios dos testes para a sua conta, para ver as telas com dados.
 
 Endpoints, regras de domínio, configuração e detalhes de segurança estão no [guia do programador](documentacao/GUIA-DO-PROGRAMADOR.txt).
 

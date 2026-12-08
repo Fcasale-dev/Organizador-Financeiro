@@ -1,0 +1,53 @@
+name: Testes
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  back-end:
+    name: Back-end (unitários e integração)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: ./mvnw -B -q test
+        working-directory: back-end/finance-api
+
+  seguranca:
+    name: Segurança (ataques por HTTP contra MySQL descartável)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: ./testar-seguranca.sh
+        working-directory: back-end/finance-api
+
+  migracoes:
+    name: Migrações do banco
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./testar-migracoes.sh
+        working-directory: back-end/finance-api
+
+  front:
+    name: Front-end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test 'front/testes/*.test.mjs'

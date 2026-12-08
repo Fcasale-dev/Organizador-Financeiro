@@ -28,7 +28,7 @@ Quando uma mudança no projeto precisa de coluna ou tabela nova, ela vem como um
 
 Se esquecer uma migração, a API sobe mas os uploads dão erro (foi o que aconteceu com a 007 e a 008). Banco criado pelo `schema.sql` atual já vem com todas elas.
 
-Ao criar uma migração nova, faça a mesma mudança no `schema.sql`: os dois caminhos precisam dar o mesmo banco.
+Ao criar uma migração nova, faça a mesma mudança no `schema.sql`. O `./testar-migracoes.sh` (e o pipeline) confere se os dois caminhos dão o mesmo banco, usando um MySQL descartável e dados fictícios.
 
 Para saber se a 008 já foi aplicada, rode `SHOW COLUMNS FROM dashboard.importacoes;` e procure `periodo_inicio`.
 

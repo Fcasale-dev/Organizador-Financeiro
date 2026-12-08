@@ -1,0 +1,48 @@
+{
+  "ano": 2025,
+  "categorias": [
+    { "id": 1, "nomeCategoria": "Mercado", "corHex": "#22aa55", "limiteAlerta": 0 },
+    { "id": 2, "nomeCategoria": "Casa", "corHex": "#3366cc", "limiteAlerta": 0 }
+  ],
+  "transacoes": [
+    { "id": 1,  "descricao": "SALARIO FICTICIO",           "amount": 3000.00, "dataGasto": "2025-01-05", "tipoTransacao": "ENTRADA", "tipoOrigem": "CONTA_BANCARIA", "status": "CONFIRMADA" },
+    { "id": 2,  "descricao": "MERCADO FICTICIO",           "amount": 200.00,  "dataGasto": "2025-01-08", "tipoTransacao": "SAIDA",   "tipoOrigem": "PIX",            "status": "CONFIRMADA", "categoria": { "id": 1, "nomeCategoria": "Mercado" } },
+    { "id": 3,  "descricao": "PAGAMENTO FATURA CARTAO",    "amount": 500.00,  "dataGasto": "2025-01-10", "tipoTransacao": "SAIDA",   "tipoOrigem": "CONTA_BANCARIA", "status": "CONFIRMADA" },
+    { "id": 4,  "descricao": "LOJA NO CARTAO",             "amount": 150.00,  "dataGasto": "2025-01-12", "tipoTransacao": "SAIDA",   "tipoOrigem": "CARTAO_CREDITO", "status": "CONFIRMADA", "categoria": { "id": 2, "nomeCategoria": "Casa" } },
+    { "id": 5,  "descricao": "ESTORNO LOJA NO CARTAO",     "amount": 30.00,   "dataGasto": "2025-01-15", "tipoTransacao": "ENTRADA", "tipoOrigem": "CARTAO_CREDITO", "status": "CONFIRMADA", "categoria": { "id": 2, "nomeCategoria": "Casa" } },
+    { "id": 6,  "descricao": "LEITURA DA IA PENDENTE",     "amount": 999.00,  "dataGasto": "2025-01-18", "tipoTransacao": "SAIDA",   "tipoOrigem": "PIX",            "status": "PENDENTE" },
+    { "id": 15, "descricao": "PAGTO FATURAMENTO LOJA",     "amount": 80.00,   "dataGasto": "2025-01-20", "tipoTransacao": "SAIDA",   "tipoOrigem": "PIX",            "status": "CONFIRMADA", "categoria": { "id": 1, "nomeCategoria": "Mercado" } },
+
+    { "id": 7,  "descricao": "PAGAMENTO DE CARTÃO DE CRÉDITO", "amount": 400.00, "dataGasto": "2025-02-10", "tipoTransacao": "SAIDA", "tipoOrigem": "CONTA_BANCARIA", "status": "CONFIRMADA" },
+    { "id": 8,  "descricao": "NOTA PADARIA",               "amount": 25.00,   "dataGasto": "2025-02-14", "tipoTransacao": "SAIDA",   "tipoOrigem": "NOTA_FISCAL",    "status": "CONFIRMADA", "pagamentoId": 9 },
+    { "id": 9,  "descricao": "PIX PADARIA",                "amount": 25.00,   "dataGasto": "2025-02-14", "tipoTransacao": "SAIDA",   "tipoOrigem": "PIX",            "status": "CONFIRMADA", "categoria": { "id": 1, "nomeCategoria": "Mercado" } },
+    { "id": 10, "descricao": "COMPRA DEVOLVIDA",           "amount": 300.00,  "dataGasto": "2025-02-20", "tipoTransacao": "SAIDA",   "tipoOrigem": "CARTAO_CREDITO", "status": "CONFIRMADA", "categoria": { "id": 2, "nomeCategoria": "Casa" } },
+
+    { "id": 11, "descricao": "REEMBOLSO COMPRA DEVOLVIDA", "amount": 300.00,  "dataGasto": "2025-03-03", "tipoTransacao": "ENTRADA", "tipoOrigem": "CARTAO_CREDITO", "status": "CONFIRMADA", "estornoDe": 10 },
+    { "id": 12, "descricao": "FATURA DO CARTAO",           "amount": 300.00,  "dataGasto": "2025-03-10", "tipoTransacao": "SAIDA",   "tipoOrigem": "CONTA_BANCARIA", "status": "CONFIRMADA" },
+    { "id": 13, "descricao": "ALUGUEL FICTICIO",           "amount": 1000.00, "dataGasto": "2025-03-05", "tipoTransacao": "SAIDA",   "tipoOrigem": "PIX",            "status": "CONFIRMADA", "categoria": { "id": 2, "nomeCategoria": "Casa" } },
+    { "id": 14, "descricao": "FREELA FICTICIO",            "amount": 500.00,  "dataGasto": "2025-03-25", "tipoTransacao": "ENTRADA", "tipoOrigem": "PIX",            "status": "CONFIRMADA" }
+  ],
+  "esperado": {
+    "entrou": 3500.00,
+    "saiu": 1425.00,
+    "meses": {
+      "2025-01": { "entrou": 3000.00, "saiu": 400.00 },
+      "2025-02": { "entrou": 0, "saiu": 25.00 },
+      "2025-03": { "entrou": 500.00, "saiu": 1000.00 },
+      "2025-04": { "entrou": 0, "saiu": 0 },
+      "2025-05": { "entrou": 0, "saiu": 0 },
+      "2025-06": { "entrou": 0, "saiu": 0 },
+      "2025-07": { "entrou": 0, "saiu": 0 },
+      "2025-08": { "entrou": 0, "saiu": 0 },
+      "2025-09": { "entrou": 0, "saiu": 0 },
+      "2025-10": { "entrou": 0, "saiu": 0 },
+      "2025-11": { "entrou": 0, "saiu": 0 },
+      "2025-12": { "entrou": 0, "saiu": 0 }
+    },
+    "categorias": [
+      { "nome": "Casa", "total": 1120.00 },
+      { "nome": "Mercado", "total": 305.00 }
+    ]
+  }
+}

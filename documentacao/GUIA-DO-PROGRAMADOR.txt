@@ -13,9 +13,15 @@ STACK
 
 ESTRUTURA
   front/                 páginas *.html, css/, js/, icons/, manifest.json,
-                         sw.js
-  back-end/finance-api/  API Maven; db/ (schema.sql, migracoes/, backup/
-                         com scripts de dump local); iniciar-api-*
+                         sw.js, testes/ (node --test), testar-front.sh
+  back-end/finance-api/  API Maven; db/ (schema.sql, migracoes/, teste/
+                         com a base antiga, backup/ com dump local);
+                         testar-seguranca.sh, testar-migracoes.sh,
+                         verificar-dependencias.sh, iniciar-api-*
+  scripts/               carregar-teste: sobe os PDFs fictícios numa API
+                         local
+  .github/workflows/     testes.yml (back, segurança, migrações, front)
+                         e dependencias.yml (Trivy, semanal)
   documentacao/          este arquivo
 
 
@@ -148,8 +154,8 @@ tokens_redefinicao_senha, codigos_recuperacao.
   - db/schema.sql cria um banco novo; db/migracoes/NNN_*.sql levam um
     banco antigo ao mesmo estado (aplicar em ordem, à mão).
   - spring.jpa.hibernate.ddl-auto=none: o Hibernate nunca altera tabela.
-  - Mudou o schema? Nova migração + atualizar schema.sql: os dois
-    precisam chegar na mesma estrutura.
+  - Mudou o schema? Nova migração + atualizar schema.sql; o
+    testar-migracoes.sh compara os dois.
   - Produção: usuário organizador@127.0.0.1 só com SELECT/INSERT/UPDATE/
     DELETE; root por auth_socket.
 
@@ -181,8 +187,8 @@ Sem build: cada página carrega scripts em ordem
                lerValorBR/mascararValorBR.
   resumo.js    regras de totais (apenasConfirmadas, entradas, saidas,
                resumoMesAMes, calcularOrcamento). Espelho do
-               RelatorioAnualService: mudou uma regra de total, muda
-               nos dois lados.
+               RelatorioAnualService; teste comum:
+               src/test/resources/regras/totais-ficticios.json.
   i18n.js      textos pt-BR/en; idioma vem do usuário.
   Páginas      dashboard, transactions, categories, analytics (analitycs.js),
                reports, upload, scan-notes (notes.js), login,
@@ -191,8 +197,8 @@ Sem build: cada página carrega scripts em ordem
   Toda string vinda da API passa por escaparHtml antes de innerHTML.
 PWA
   manifest.json (display standalone + window-controls-overlay no PC).
-  sw.js: cache só da lista ARQUIVOS (arquivo novo na tela precisa
-  entrar nela); produção cache-first, VERSAO='dev' network-first;
+  sw.js: cache só da lista ARQUIVOS (teste garante que bate com os
+  arquivos reais); produção cache-first, VERSAO='dev' network-first;
   nunca /api, POST ou outra origem. O deploy troca VERSAO por
   commit + horário: versão nova = cache novo, sem reinstalar o app.
   A cópia offline dos dados não passa pelo sw.js: é do api.js.
@@ -231,6 +237,27 @@ e pelo grupo do serviço (640).
           usuários DEFAULT_* do .env.
   Front : Live Server na pasta front/ (porta 5500); o api.js aponta
           para a :8080 sozinho nessa porta.
+  Dados : bash scripts/carregar-teste.sh tudo (PDFs fictícios).
+
+
+--------------------------------------------------------------------------
+ TESTES
+--------------------------------------------------------------------------
+  Back-end  ./mvnw test: 175 (1 pulado de propósito). PDFs fictícios em
+            src/test/resources/extratos, gerados por
+            extratos/GeradorExtratosTeste (main).
+  Segurança ./testar-seguranca.sh: 30, grupo JUnit "seguranca" (fora do
+            mvn test comum); sobe MySQL descartável no Docker e ataca a
+            API por HTTP.
+  Migrações ./testar-migracoes.sh: db/teste/base-antes-da-001.sql +
+            migracoes/* tem que dar a mesma estrutura do schema.sql e
+            manter os dados.
+  Front     front/testar-front.sh (Node no Docker): 77.
+  Dependên. ./verificar-dependencias.sh: Trivy no .jar, falha em
+            HIGH/CRITICAL.
+  GitHub Actions roda tudo a cada push; o Trivy também toda segunda.
+  Nunca apontar teste para banco real; Gemini, CNPJ e e-mail sempre
+  simulados.
 
 
 --------------------------------------------------------------------------
