@@ -4,6 +4,8 @@
 
 A personal finance organizer built around Brazilian bank statements. It takes checking account statements and credit card bills as PDF, Pix and boleto receipts, and photos of store receipts (notas fiscais), and turns them into categorized transactions with a monthly budget, charts and reports. It runs in the browser or installed on a phone, and keeps working offline.
 
+![Dashboard](docs/imagens/dashboard.png)
+
 ## What it does
 
 ### Importing
@@ -47,6 +49,20 @@ The interface is available in Portuguese and English, chosen per user.
 - Login attempt lockout per account and per device.
 - BCrypt passwords, CSP, Referrer-Policy and Permissions-Policy headers, and uploads validated by content with size and page limits.
 - In production the API is not exposed to the internet: access only through a private Tailscale network, and the daily backup leaves the machine encrypted.
+
+## Screenshots
+
+| Transactions | Analytics |
+|---|---|
+| ![Transactions](docs/imagens/transacoes.png) | ![Analytics](docs/imagens/analises.png) |
+
+![Yearly report](docs/imagens/relatorios.png)
+
+On a phone, installed as an app. On the right, offline mode using the copy stored on the device:
+
+![Phone and offline mode](docs/imagens/celular.png)
+
+The screenshots use fictitious data and the Portuguese interface.
 
 ## Architecture
 

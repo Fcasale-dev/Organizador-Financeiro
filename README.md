@@ -4,6 +4,8 @@ Português · [English](README.en.md)
 
 Organizador financeiro pessoal pensado para os extratos de bancos brasileiros. Recebe o extrato e a fatura do cartão em PDF, comprovantes de Pix e boleto e fotos de nota fiscal, e transforma tudo em transações categorizadas, com orçamento mensal, gráficos e relatórios. Roda no navegador ou instalado no celular, e continua funcionando sem internet.
 
+![Dashboard](docs/imagens/dashboard.png)
+
 ## O que ele faz
 
 ### Importação
@@ -47,6 +49,20 @@ A interface tem português e inglês, escolhido por usuário.
 - Bloqueio de tentativas de login por conta e por aparelho.
 - Senhas com BCrypt, cabeçalhos CSP, Referrer-Policy e Permissions-Policy, e arquivos validados pelo conteúdo, com limite de tamanho e de páginas.
 - Em produção a API não fica exposta na internet: o acesso é só pela rede privada do Tailscale, e o backup diário sai da máquina criptografado.
+
+## Telas
+
+| Transações | Análises |
+|---|---|
+| ![Transações](docs/imagens/transacoes.png) | ![Análises](docs/imagens/analises.png) |
+
+![Relatório anual](docs/imagens/relatorios.png)
+
+No celular, instalado como app. À direita, o modo offline usando a cópia guardada no aparelho:
+
+![Celular e modo offline](docs/imagens/celular.png)
+
+Todos os dados das imagens são fictícios.
 
 ## Arquitetura
 
