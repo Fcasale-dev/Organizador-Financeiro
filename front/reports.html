@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http://*:8080 https://*:8080; object-src 'none'; base-uri 'none'; form-action 'self'">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="manifest" href="manifest.json">
+        <meta name="theme-color" content="#0b0d0f">
+        <link rel="icon" href="icons/icone.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+        <title data-i18n="rel.titulo_pagina">Organizador - Relatório anual</title>
+
+        <link rel="stylesheet" href="./css/style.css">
+        <link rel="stylesheet" href="./css/reports.css">
+        <link rel="stylesheet" href="./css/responsive.css">
+    </head>
+
+    <body>
+
+        <div class="app-container">
+            <aside class="sidebar">
+
+                <div class="sidebar-header">
+                    <div class="logo">
+                        <span class="icon">OF</span> Organizador
+                    </div>
+
+                    <div class="user-menu-container">
+                        <button class="user-profile-btn" id="userMenuBtn">
+                            <span class="user-initials">U</span>
+                            <span class="user-name">Usuário</span>
+                            <svg class="chevron-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+                        </button>
+
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="login.html" class="dropdown-item logout-button">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                                Sair da Conta
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <nav class="nav-menu">
+                    <a href="dashboard.html" class="nav-item active">Dashboard</a>
+                    <a href="categories.html" class="nav-item">Categories</a>
+                    <a href="transactions.html" class="nav-item">Transactions</a>
+                    <a href="analytics.html" class="nav-item">Analytics</a>
+                    <a href="reports.html" class="nav-item">Relatórios</a>
+                    <a href="upload.html" class="nav-item">Importar Extrato</a>
+                    <a href="scan-notes.html" class="nav-item">Notas e Comprovantes</a>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <header class="main-header header-com-filtro">
+                    <div>
+                        <h1 data-i18n="rel.titulo">Relatório anual</h1>
+                        <p data-i18n="rel.subtitulo">O resumo do ano e a exportação com todos os detalhes</p>
+                    </div>
+                    <div class="header-acoes">
+                        <div class="seletor-periodo" id="seletor-ano" role="group" aria-label="Ano exibido" data-i18n-aria-label="rel.ano_exibido"></div>
+                    </div>
+                </header>
+
+                <section class="top-overview-grid">
+
+                    <article class="card budget-card" id="rel-balanco">
+                        <div class="card-header">
+                            <h2 data-i18n="dash.balanco_ano">Balanço do ano</h2>
+                            <span class="date-badge" id="rel-periodo"></span>
+                        </div>
+                        <div class="budget-values">
+                            <span class="spent-value" id="rel-saldo">R$ 0,00</span>
+                            <span class="limit-value" data-i18n="dash.saldo_do_ano">saldo do ano</span>
+                        </div>
+                        <p class="budget-resumo" id="rel-entrou-saiu"></p>
+                        <p class="alert-message" id="rel-contagem"></p>
+                    </article>
+
+                    <article class="card rel-exportar-card">
+                        <div class="card-header">
+                            <h2 data-i18n="rel.exportar_titulo">Exportar relatório</h2>
+                        </div>
+                        <p class="rel-exportar-texto" data-i18n="rel.exportar_texto">O arquivo traz o resumo do ano, o mês a mês, os gastos por categoria e cada transação de cada mês, com data, categoria, origem e se foi entrada ou saída, e o que ficou fora do extrato (lançado à mão, em dinheiro, por comprovante ou nota sem casar com o banco). Dá para exportar o ano inteiro ou um mês só. Na planilha, as transações ficam numa aba com filtro para ver por mês, categoria ou tipo.</p>
+                        <div class="rel-formatos" id="rel-periodos" role="radiogroup" aria-label="Período" data-i18n-aria-label="rel.periodo">
+                            <button type="button" class="rel-formato selecionado" role="radio" aria-checked="true" data-periodo="ano" data-i18n="rel.periodo_ano">Ano inteiro</button>
+                            <button type="button" class="rel-formato" role="radio" aria-checked="false" data-periodo="mes" data-i18n="rel.periodo_mes">Um mês</button>
+                        </div>
+                        <div class="rel-mes-escolha" id="rel-mes-escolha" hidden>
+                            <select class="rel-mes-select" id="rel-mes" aria-label="Mês do relatório" data-i18n-aria-label="rel.mes_relatorio"></select>
+                        </div>
+                        <div class="rel-formatos" role="radiogroup" aria-label="Formato" data-i18n-aria-label="rel.formato">
+                            <button type="button" class="rel-formato selecionado" role="radio" aria-checked="true" data-formato="pdf">PDF</button>
+                            <button type="button" class="rel-formato" role="radio" aria-checked="false" data-formato="xlsx" data-i18n="rel.formato_planilha">Planilha (Excel)</button>
+                        </div>
+                        <button type="button" class="btn-action" id="btn-exportar" data-i18n="rel.exportar">Exportar</button>
+                        <p class="rel-exportar-aviso" id="rel-exportar-aviso" hidden></p>
+                    </article>
+                </section>
+
+                <section class="bottom-details-grid">
+
+                    <article class="card villains-card">
+                        <h2 data-i18n="rel.categorias">Gastos por categoria</h2>
+                        <p class="subtitle" data-i18n="rel.categorias_sub">Todas as categorias do ano, da maior para a menor</p>
+                        <div class="category-list" id="rel-categorias"></div>
+                    </article>
+
+                    <article class="card activity-card mes-a-mes-card">
+                        <div class="card-header-inline">
+                            <h2 data-i18n="dash.mes_a_mes">Mês a mês</h2>
+                            <span class="subtitle" data-i18n="rel.mes_a_mes_dica">Clique num mês para ver as transações dele</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="recent-table mes-a-mes-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="dash.col_mes">Mês</th>
+                                        <th data-i18n="dash.col_entrou">Entrou</th>
+                                        <th data-i18n="dash.col_saiu">Saiu</th>
+                                        <th style="text-align: right;" data-i18n="dash.col_saldo">Saldo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rel-mes-a-mes"></tbody>
+                            </table>
+                        </div>
+                    </article>
+                </section>
+            </main>
+        </div>
+
+        <script src="js/i18n.js"></script>
+        <script src="js/api.js"></script>
+        <script src="js/global.js"></script>
+        <script src="js/calendario.js"></script>
+        <script src="js/resumo.js"></script>
+        <script src="js/menu-select.js"></script>
+        <script src="js/reports.js"></script>
+
+    </body>
+
+</html>

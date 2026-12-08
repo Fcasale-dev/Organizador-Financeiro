@@ -1,0 +1,61 @@
+Copyright (c) 2026 Felipe de Souza Casale. Todos os direitos reservados.
+
+1. O código-fonte deste repositório está público para leitura. Também é
+   permitido baixá-lo e executá-lo localmente, apenas para estudo e
+   avaliação pessoal, sem fins comerciais.
+
+2. Sem autorização prévia e por escrito do autor, não é permitido:
+   a) usar este software, no todo ou em parte, com fins comerciais ou
+      para oferecer serviço a terceiros;
+   b) copiar, modificar, mesclar ou incorporar qualquer parte dele em
+      outro projeto;
+   c) publicar, distribuir, sublicenciar ou vender o software ou versões
+      modificadas dele.
+   A possibilidade de visualizar e fazer fork pela interface do GitHub
+   decorre apenas dos Termos de Serviço do GitHub e não concede nenhum
+   outro direito.
+
+3. Para pedir autorização, abra uma issue neste repositório.
+
+4. Componentes de terceiros (bibliotecas baixadas pelo Maven e os scripts
+   do Maven Wrapper, mvnw e mvnw.cmd) continuam sujeitos às suas
+   respectivas licenças, que não são alteradas por este documento.
+
+5. O SOFTWARE É FORNECIDO "NO ESTADO EM QUE SE ENCONTRA", SEM GARANTIA DE
+   QUALQUER TIPO, EXPRESSA OU IMPLÍCITA. EM NENHUMA HIPÓTESE O AUTOR SERÁ
+   RESPONSÁVEL POR QUAISQUER DANOS DECORRENTES DO USO OU DA
+   IMPOSSIBILIDADE DE USO DESTE SOFTWARE.
+
+6. Em caso de divergência entre as versões, prevalece a versão em
+   português.
+
+--------------------------------------------------------------------------
+
+Copyright (c) 2026 Felipe de Souza Casale. All rights reserved.
+
+1. The source code in this repository is public for reading. You may
+   also download and run it locally, solely for personal study and
+   evaluation, for non-commercial purposes.
+
+2. Without the author's prior written permission, you may not:
+   a) use this software, in whole or in part, for commercial purposes or
+      to provide a service to third parties;
+   b) copy, modify, merge or incorporate any part of it into another
+      project;
+   c) publish, distribute, sublicense or sell the software or modified
+      versions of it.
+   The ability to view and fork through GitHub's interface comes solely
+   from GitHub's Terms of Service and grants no other rights.
+
+3. To request permission, open an issue in this repository.
+
+4. Third-party components (libraries downloaded by Maven and the Maven
+   Wrapper scripts, mvnw and mvnw.cmd) remain subject to their own
+   licenses, which this document does not change.
+
+5. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DAMAGES
+   ARISING FROM THE USE OF, OR INABILITY TO USE, THIS SOFTWARE.
+
+6. In case of any discrepancy between the versions, the Portuguese
+   version prevails.

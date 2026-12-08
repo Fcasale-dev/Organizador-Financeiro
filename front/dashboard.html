@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http://*:8080 https://*:8080; object-src 'none'; base-uri 'none'; form-action 'self'">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="manifest" href="manifest.json">
+        <meta name="theme-color" content="#0b0d0f">
+        <link rel="icon" href="icons/icone.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+        <title data-i18n="dash.titulo_pagina">Organizador - Dashboard</title>
+
+        <link rel="stylesheet" href="./css/style.css">
+        <link rel="stylesheet" href="./css/responsive.css">
+    </head>
+
+    <body>
+
+        <div class="app-container">
+            <aside class="sidebar">
+
+                <div class="sidebar-header">
+                    <div class="logo">
+                        <span class="icon">OF</span> Organizador
+                    </div>
+
+                    <div class="user-menu-container">
+                        <button class="user-profile-btn" id="userMenuBtn">
+                            <span class="user-initials">U</span>
+                            <span class="user-name">Usuário</span>
+                            <svg class="chevron-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+                        </button>
+
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="login.html" class="dropdown-item logout-button">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                                Sair da Conta
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <nav class="nav-menu">
+                    <a href="dashboard.html" class="nav-item active">Dashboard</a>
+                    <a href="categories.html" class="nav-item">Categories</a>
+                    <a href="transactions.html" class="nav-item">Transactions</a>
+                    <a href="analytics.html" class="nav-item">Analytics</a>
+                    <a href="reports.html" class="nav-item">Relatórios</a>
+                    <a href="upload.html" class="nav-item">Importar Extrato</a>
+                    <a href="scan-notes.html" class="nav-item">Notas e Comprovantes</a>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <header class="main-header header-com-filtro">
+                    <div>
+                        <h1 data-i18n="dash.titulo">Dashboard</h1>
+                        <p id="dash-subtitulo" data-i18n="dash.subtitulo">Visão geral da sua saúde financeira no mês</p>
+                    </div>
+                    <div class="header-acoes">
+
+                        <button type="button" class="btn-voltar-ano" id="btn-voltar-ano" hidden></button>
+                        <div class="seletor-periodo" id="seletor-periodo" role="group" aria-label="Mês exibido" data-i18n-aria-label="dash.mes_exibido"></div>
+                    </div>
+                </header>
+
+                <section class="top-overview-grid">
+
+                    <article class="card budget-card" id="budget-card">
+                        <div class="card-header">
+                            <h2 id="budget-titulo" data-i18n="dash.orcamento">Orçamento do Mês</h2>
+                            <span class="date-badge" id="budget-mes"></span>
+                        </div>
+                        <div class="budget-values">
+                            <span class="spent-value" id="budget-gasto">R$ 0,00</span>
+                            <span class="limit-value" id="budget-limite"></span>
+                        </div>
+
+                        <p class="budget-resumo" id="budget-resumo" hidden></p>
+                        <div class="progress-container">
+                            <div class="progress-bar" id="budget-barra" style="width: 0%;"></div>
+                        </div>
+                        <p class="alert-message" id="budget-mensagem"></p>
+
+                        <button type="button" class="link-button" id="btn-editar-orcamento" data-i18n="dash.definir_orcamento">Definir orçamento</button>
+                        <form id="form-orcamento" class="form-orcamento" hidden>
+                            <input type="text" id="input-orcamento" inputmode="decimal" placeholder="Ex: 3.000,00" data-i18n-placeholder="dash.orcamento_placeholder" aria-label="Orçamento do mês" data-i18n-aria-label="dash.orcamento">
+                            <button type="submit" class="btn-mini" data-i18n="comum.salvar">Salvar</button>
+                            <button type="button" class="btn-mini btn-mini-secundario" id="btn-usar-categorias" data-i18n="dash.usar_categorias">Usar limites das categorias</button>
+                        </form>
+                    </article>
+
+                    <article class="card ai-pending-card">
+                        <div class="card-header">
+                            <h2 data-i18n="dash.central_ia">Para conferir</h2>
+                        </div>
+                        <p class="ai-status-text" data-i18n="dash.central_ia_texto">Notas lidas pela IA e lançamentos que parecem repetidos ficam aqui até você conferir. Eles só entram nos totais depois de confirmados.</p>
+                        <div class="pending-box">
+                            <span class="pending-count" id="pendentes-qtd">0</span>
+                            <p id="pendentes-texto">Nenhuma leitura aguardando revisão.</p>
+                        </div>
+                        <button class="btn-action" id="btn-revisar" data-i18n="dash.revisar">Revisar Agora</button>
+
+                        <a class="ultimo-upload-linha" id="ultimo-upload" href="upload.html" hidden></a>
+                    </article>
+                </section>
+
+                <section class="bottom-details-grid">
+
+                    <article class="card villains-card">
+                        <h2 id="viloes-titulo" data-i18n="dash.viloes">Maiores Vilões do Mês</h2>
+                        <p class="subtitle" id="viloes-sub" data-i18n="dash.viloes_sub">Categorias onde você mais gastou</p>
+                        <div class="category-list" id="viloes-lista"></div>
+                    </article>
+
+                    <article class="card activity-card" id="activity-card">
+                        <div class="card-header-inline">
+                            <h2 id="atividade-titulo" data-i18n="dash.atividade">Atividade Recente</h2>
+                            <a href="transactions.html" class="view-all-link" id="atividade-ver-todas" data-i18n="dash.ver_todas">Ver todas</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="recent-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="dash.col_data">Data</th>
+                                        <th data-i18n="dash.col_descricao">Descrição</th>
+                                        <th data-i18n="dash.col_categoria">Categoria</th>
+                                        <th style="text-align: right;" data-i18n="dash.col_valor">Valor</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="atividade-lista"></tbody>
+                            </table>
+                        </div>
+                    </article>
+
+                    <article class="card activity-card mes-a-mes-card" id="mes-a-mes-card" hidden>
+                        <div class="card-header-inline">
+                            <h2 data-i18n="dash.mes_a_mes">Mês a mês</h2>
+                            <span class="subtitle" data-i18n="dash.mes_a_mes_dica">Clique num mês para ver os detalhes</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="recent-table mes-a-mes-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="dash.col_mes">Mês</th>
+                                        <th data-i18n="dash.col_entrou">Entrou</th>
+                                        <th data-i18n="dash.col_saiu">Saiu</th>
+                                        <th style="text-align: right;" data-i18n="dash.col_saldo">Saldo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="mes-a-mes-lista"></tbody>
+                            </table>
+                        </div>
+                    </article>
+                </section>
+            </main>
+        </div>
+
+        <script src="js/i18n.js"></script>
+        <script src="js/api.js"></script>
+        <script src="js/global.js"></script>
+        <script src="js/calendario.js"></script>
+        <script src="js/resumo.js"></script>
+        <script src="js/dashboard.js"></script>
+
+    </body>
+
+</html>

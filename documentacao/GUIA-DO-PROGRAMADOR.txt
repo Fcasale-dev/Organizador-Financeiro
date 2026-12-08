@@ -1,0 +1,257 @@
+==========================================================================
+ ORGANIZADOR - GUIA DO PROGRAMADOR
+ Atualizado em 08/12/2026. Referência curta; o código é a fonte da verdade.
+==========================================================================
+
+STACK
+  Front : HTML + CSS + JS puro (sem build, sem framework), PWA.
+  API   : Java 21, Spring Boot 4 (webmvc, data-jpa, security, validation,
+          mail), java-jwt (auth0), Jackson 3, Apache PDFBox 3.
+  Banco : MySQL 8.4 (MariaDB não: falha em FOR UPDATE OF).
+  IA    : Google Gemini (gemini-3.1-flash-lite) só para foto de nota.
+  Infra : VM Linux pequena (1 GB) atrás do Tailscale serve (HTTPS).
+
+ESTRUTURA
+  front/                 páginas *.html, css/, js/, icons/, manifest.json,
+                         sw.js
+  back-end/finance-api/  API Maven; db/ (schema.sql, migracoes/, backup/
+                         com scripts de dump local); iniciar-api-*
+  documentacao/          este arquivo
+
+
+--------------------------------------------------------------------------
+ BACK-END  (pacote com.dashboard.finance_api)
+--------------------------------------------------------------------------
+Camadas: resource (REST) -> service (regras) -> repository (Spring Data)
+-> entity (JPA). Sem DTO na maior parte: entidades vão direto em JSON
+com campos sensíveis anotados para não sair.
+
+config/
+  SecurityConfig     stateless, CSRF do Spring desligado (coberto por
+                     cookie SameSite=Strict + header obrigatório), CORS
+                     por CORS_ALLOWED_ORIGINS, CSP e headers de segurança;
+                     públicas: login, logout, esqueci/redefinir-senha
+                     (e redefinir-senha/verificar).
+  SecurityFilter     lê o JWT do cookie "token" (Path=/api), exige
+                     X-Requested-With, confere assinatura, validade e
+                     claim "ver" == usuarios.versao_token.
+  TratadorDeErros    ErroNegocio(chave, args) -> 400 com texto do
+                     messages*.properties; resto -> mensagem genérica.
+  IdiomaDoUsuario    locale da resposta = idioma do usuário logado;
+                     sem login, Accept-Language (fallback pt-BR).
+  DatabaseSeeder     banco sem usuários -> cria os 2 do .env (DEFAULT_*).
+
+resource/  (todas exigem login, exceto as públicas acima)
+  /api/usuarios      POST login, login/codigo, logout, esqueci-senha,
+                     redefinir-senha, redefinir-senha/verificar;
+                     GET me, me/orcamentos; PUT me/orcamento, me/senha;
+                     GET me/duas-etapas; POST me/duas-etapas/iniciar,
+                     confirmar, desativar, codigos
+  /api/categorias    CRUD (GET, GET/{id}, POST, PUT/{id}, DELETE/{id})
+  /api/transacoes    GET (todas do usuário), POST manual (header
+                     Idempotency-Key opcional: UUID do gasto lançado
+                     offline; repetido devolve 200 com o já gravado),
+                     PUT/{id},
+                     DELETE/{id};
+                     POST upload (comprovante PDF), upload/pdf?origem=
+                     CONTA_BANCARIA|CARTAO_CREDITO, upload/nota-fiscal;
+                     PATCH {id}/categoria, {id}/categoria/parecidas,
+                     {id}/confirmar; GET {id}/parecidas;
+                     GET importacoes, importacoes/ultima,
+                     DELETE importacoes/{id};
+                     GET relatorio-anual?ano=&mes=&formato=pdf|xlsx
+
+service/
+  ProcessamentoService   entrada de arquivos. Valida tipo pelos bytes
+                         (magic number), limite 10 MB / 50 páginas /
+                         100 MB de memória no PDFBox.
+                         - extrato/fatura: PDFTextStripper(sortByPosition)
+                           + regex por linha; detectarTipoDeDocumento()
+                           conta marcas de fatura x extrato na 1ª página;
+                           consolidado Santander delega ao leitor próprio.
+                         - comprovante: pares "rótulo -> próxima linha",
+                           ID Pix E\d{20}[A-Za-z0-9]{11}, boleto pelo
+                           código de barras.
+                         - nota: GeminiClient (JSON) + ConsultaCnpjService.
+  LeitorSantanderConsolidado  lê conta e poupança, confere soma com
+                         saldos do banco (senão recusa tudo), remove pares
+                         conta<->poupança (mesmo dia, valor, sinal oposto).
+  TransacoesService      salvar em lote: mascara (DadosSensiveis),
+                         categoriza (regras), deduplica por
+                         data|valor|descrição|tipo contra o banco,
+                         cria Importacao (hash do arquivo, período),
+                         liga manual/nota/comprovante/reembolso.
+  RegraCategorizacaoService  regra = palavras normalizadas da descrição
+                         (sem números/datas/genéricas); casa quando todas
+                         as palavras da regra estão na descrição; ganha a
+                         com mais palavras. Persistida em
+                         regras_categorizacao (independente da transação).
+  RelatorioAnualService  totais do ano/mês com as mesmas regras do front
+  + RelatorioAnualPdf    PDF desenhado em PDFBox (gastos e ganhos por categoria)
+  + RelatorioAnualPlanilha  .xlsx montado à mão (ZipOutputStream + XML)
+  JwtService             HMAC com JWT_SECRET, validade 24 h; passe da 2ª
+                         etapa: emissor "finance-api-2fa", 5 min, cookie
+                         token_2fa (Path=/api/usuarios/login), nunca
+                         aceito como sessão
+  DuasEtapasService      TOTP opcional por usuário: iniciar (senha) ->
+                         confirmar (código) liga, gera 8 códigos de
+                         recuperação (SHA-256 no banco) e incrementa
+                         versao_token. conferirCodigo aceita 6 dígitos
+                         ou código de recuperação, trava a linha do
+                         usuário e grava totp_ultimo_passo (sem replay).
+                         Limite: chave "duas-etapas:<id>" (5 erros/15
+                         min) comum a login, perfil e redefinição.
+  TotpService            RFC 6238 à mão (HMAC-SHA1, 6 dígitos, 30 s,
+                         tolerância de 1 intervalo); Base32; otpauth://
+  CifraDeSegredos        AES-256-GCM com TOTP_ENCRYPTION_KEY; id do
+                         usuário como AAD. util/QrCode: SVG via ZXing.
+  TentativasLoginService bloqueio em memória: 5 por e-mail, 30 por IP,
+                         15 min (zera ao reiniciar a API)
+  SenhaService / UsuarioService / EmailService  troca e redefinição de
+                         senha (token com hash e validade no banco);
+                         e-mail via SMTP (MAIL_*): Gmail dedicado com
+                         senha de app.
+                         Toda troca de senha manda e-mail de aviso, só
+                         depois do commit (afterCommit).
+  LimiteDeEmailsService  esqueci-senha: 2 min entre pedidos e 5/dia por
+                         e-mail (conta exista ou não); teto de 50 envios
+                         por dia no total. Em memória.
+  GeminiClient           HTTP direto (sem SDK), retry em 429/503,
+                         timeouts 10 s / 30 s.
+
+util/
+  DadosSensiveis  regex de CPF (inclui mascarado •/*/x), agência, conta,
+                  cartão; aplicado antes de gravar a descrição.
+  ErroNegocio, Mensagens (i18n).
+
+Regras de domínio que não são óbvias
+  - status PENDENTE (nota lida pela IA, possível repetido) não entra em
+    totais até PATCH confirmar.
+  - pagamento_id: linha "paga" por outra (nota/manual ligados ao
+    extrato) -> sai dos totais. estorno_de: reembolso ligado à compra ->
+    os dois saem.
+  - Pagamento de fatura na conta ("FATURA"/"CARTÃO DE CRÉDITO") sai dos
+    totais nos meses que têm linhas de cartão confirmadas (conjunto
+    calculado sobre TODAS as linhas, antes de filtrar).
+  - Estorno no cartão desconta do gasto (não vira entrada).
+  - Conta<->poupança fica fora; Pix para si mesmo conta.
+
+
+--------------------------------------------------------------------------
+ BANCO
+--------------------------------------------------------------------------
+Tabelas: usuarios, categorias (por usuário, cor única), importacoes,
+transacoes, regras_categorizacao, orcamentos_mensais,
+tokens_redefinicao_senha, codigos_recuperacao.
+  - transacoes.id_cliente (migração 012): UUID do gasto lançado offline,
+    único por usuário (uk_transacoes_usuario_id_cliente).
+  - db/schema.sql cria um banco novo; db/migracoes/NNN_*.sql levam um
+    banco antigo ao mesmo estado (aplicar em ordem, à mão).
+  - spring.jpa.hibernate.ddl-auto=none: o Hibernate nunca altera tabela.
+  - Mudou o schema? Nova migração + atualizar schema.sql: os dois
+    precisam chegar na mesma estrutura.
+  - Produção: usuário organizador@127.0.0.1 só com SELECT/INSERT/UPDATE/
+    DELETE; root por auth_socket.
+
+
+--------------------------------------------------------------------------
+ FRONT
+--------------------------------------------------------------------------
+Sem build: cada página carrega scripts em ordem
+  i18n.js -> api.js -> global.js -> (calendario, menu-select, resumo...)
+  -> script da página.
+  api.js       apiFetch(): credentials include, X-Requested-With,
+               Accept-Language; 401 -> apaga a cópia offline e vai ao
+               login. API_BASE vazio em produção (mesma origem), :8080
+               no Live Server (porta 5500). Registra o service worker.
+               Modo offline: GET de ROTAS_OFFLINE (transacoes,
+               categorias, me, me/orcamentos, importacoes/ultima) é
+               copiado no IndexedDB "organizador-offline" (loja
+               respostas, chave "<usuario>|<caminho>"); falha de rede,
+               4 s sem o servidor começar a responder (Tailscale ligado
+               sem internet deixa o pedido pendurado) ou 502-504 ->
+               devolve a cópia e liga html.modo-offline + #faixa-offline;
+               depois disso (ou com navigator.onLine falso) os outros
+               pedidos da tela vão direto à cópia; SO_COM_INTERNET lista
+               os botões barrados. Loja fila: gastos lançados offline
+               ({idCliente UUID, usuarioId, corpo}); sincronizarFila()
+               roda antes do GET /api/transacoes e comFila() mistura a
+               fila na lista (id negativo, pendenteEnvio).
+  global.js    menu, usuário, escaparHtml, corSegura, formatação,
+               lerValorBR/mascararValorBR.
+  resumo.js    regras de totais (apenasConfirmadas, entradas, saidas,
+               resumoMesAMes, calcularOrcamento). Espelho do
+               RelatorioAnualService: mudou uma regra de total, muda
+               nos dois lados.
+  i18n.js      textos pt-BR/en; idioma vem do usuário.
+  Páginas      dashboard, transactions, categories, analytics (analitycs.js),
+               reports, upload, scan-notes (notes.js), login,
+               esqueci-senha, redefinir-senha.
+  Gráficos     barras em HTML/CSS (altura em %), sem biblioteca.
+  Toda string vinda da API passa por escaparHtml antes de innerHTML.
+PWA
+  manifest.json (display standalone + window-controls-overlay no PC).
+  sw.js: cache só da lista ARQUIVOS (arquivo novo na tela precisa
+  entrar nela); produção cache-first, VERSAO='dev' network-first;
+  nunca /api, POST ou outra origem. O deploy troca VERSAO por
+  commit + horário: versão nova = cache novo, sem reinstalar o app.
+  A cópia offline dos dados não passa pelo sw.js: é do api.js.
+
+
+--------------------------------------------------------------------------
+ CONFIGURAÇÃO (.env / variáveis de ambiente; nunca no git)
+--------------------------------------------------------------------------
+  DB_HOST DB_PORT DB_NAME DB_USER DB_PASSWORD DB_SSL_MODE ...
+  JWT_SECRET            assinatura do token
+  API_SECRET            chave do Gemini
+  TOTP_ENCRYPTION_KEY   cifra o segredo do TOTP (openssl rand -base64 32);
+                        vazia = não dá para ativar
+  DEFAULT_USER1_* / DEFAULT_USER2_*   usuários criados no banco vazio
+  CORS_ALLOWED_ORIGINS  FRONT_URL  SERVER_ADDRESS (padrão 127.0.0.1)
+  COOKIE_SECURE         true na VM (HTTPS)
+  MAIL_HOST MAIL_PORT MAIL_USERNAME MAIL_PASSWORD MAIL_FROM
+  FORWARD_HEADERS_STRATEGY  native na VM: o tailscale serve manda o IP do
+                        aparelho (100.x) no X-Forwarded-For e substitui o
+                        que o cliente enviar; só 127.0.0.1 é proxy
+                        confiável (server.tomcat.remoteip.internal-proxies)
+  SSL_*                 não usados na VM (TLS no Tailscale)
+Em produção: arquivo de ambiente lido pelo systemd, legível só pelo root
+e pelo grupo do serviço (640).
+
+
+--------------------------------------------------------------------------
+ RODAR LOCAL
+--------------------------------------------------------------------------
+  Banco : MySQL 8.4; criar o banco e um usuário próprio e rodar
+          db/schema.sql (detalhes em db/LEIA-ME-BANCO.md).
+  .env  : copiar back-end/finance-api/.env.exemplo para .env e preencher
+          (JWT_SECRET e TOTP_ENCRYPTION_KEY gerados com openssl).
+  API   : back-end/finance-api/iniciar-api-linux.sh (ou -windows.bat),
+          lê o .env; sobe em 127.0.0.1:8080. Banco vazio -> cria os
+          usuários DEFAULT_* do .env.
+  Front : Live Server na pasta front/ (porta 5500); o api.js aponta
+          para a :8080 sozinho nessa porta.
+
+
+--------------------------------------------------------------------------
+ PRODUÇÃO
+--------------------------------------------------------------------------
+  tailscale serve :443   "/" -> /opt/organizador/front
+                         "/api" -> http://127.0.0.1:8080/api
+  systemd: java -Xmx256m com usuário próprio sem login, sandbox
+          (ProtectSystem, PrivateDevices, SystemCallFilter...).
+  API e MySQL escutam só em 127.0.0.1; nada exposto na internet:
+          firewall com policy drop, acesso só pela rede do Tailscale.
+  Backup: diário, mysqldump | gzip | age (criptografado com chave
+          pública) -> fora da VM; a chave privada nunca fica na VM.
+  Deploy: testes -> package -> backup -> envia jar + front -> marca
+          versão do sw.js -> [migração] -> restart -> health check ->
+          volta a versão anterior sozinho se a API não subir.
+
+CONVENÇÕES
+  - Código, nomes e mensagens em português; a interface tem pt-BR e
+    inglês por usuário (datas e valores continuam no formato BR).
+  - Comentário só para o porquê não óbvio, segurança ou formato de regex.
+  - Não alterar migrações já aplicadas; criar uma nova.
+  - Dados de teste sempre fictícios; Gemini/CNPJ sempre simulados.
+  - Descrição de transação passa por DadosSensiveis antes de gravar.

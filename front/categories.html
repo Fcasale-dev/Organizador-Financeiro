@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http://*:8080 https://*:8080; object-src 'none'; base-uri 'none'; form-action 'self'">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="manifest" href="manifest.json">
+        <meta name="theme-color" content="#0b0d0f">
+        <link rel="icon" href="icons/icone.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+        <title data-i18n="cat.titulo_pagina">Organizador - Categorias</title>
+
+        <link rel="stylesheet" href="./css/style.css">
+        <link rel="stylesheet" href="./css/categories.css">
+        <link rel="stylesheet" href="./css/responsive.css">
+    </head>
+
+    <body>
+
+        <div class="app-container">
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <div class="logo">
+                        <span class="icon">OF</span> Organizador
+                    </div>
+                    <div class="user-menu-container">
+                        <button class="user-profile-btn" id="userMenuBtn">
+                            <span class="user-initials">U</span>
+                            <span class="user-name">Usuário</span>
+                            <svg class="chevron-icon" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.5">
+                                <path d="M6 9l6 6 6-6" />
+                            </svg>
+                        </button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="login.html" class="dropdown-item logout-button">Sair da Conta</a>
+                        </div>
+                    </div>
+                </div>
+
+                <nav class="nav-menu">
+                    <a href="dashboard.html" class="nav-item">Dashboard</a>
+                    <a href="categories.html" class="nav-item active">Categories</a>
+                    <a href="transactions.html" class="nav-item">Transactions</a>
+                    <a href="analytics.html" class="nav-item">Analytics</a>
+                    <a href="reports.html" class="nav-item">Relatórios</a>
+                    <a href="upload.html" class="nav-item">Importar Extrato</a>
+                    <a href="scan-notes.html" class="nav-item">Notas e Comprovantes</a>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <header class="main-header">
+                    <h1 data-i18n="cat.titulo">Categorias</h1>
+                    <p data-i18n="cat.subtitulo">Gerencie as categorias de gastos.</p>
+                </header>
+
+                <section class="categories-layout-grid">
+
+                    <article class="card create-category-card">
+                        <h2 data-i18n="cat.nova">Nova Categoria</h2>
+                        <form class="category-form" id="cat-form">
+                            <div class="form-group">
+                                <label for="category-name" data-i18n="cat.nome">Nome da Categoria</label>
+                                <input type="text" id="category-name" maxlength="50" placeholder="Ex: Assinaturas" data-i18n-placeholder="cat.nome_placeholder" required>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="cat.limite">Limite de Alerta (R$)</label>
+                                <input type="text" id="limite-alerta" inputmode="decimal" placeholder="0,00" required>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="cat.cor">Cor Identificadora</label>
+                                <div class="color-picker-grid" id="create-color-grid">
+                                    <span class="color-dot color-1 active" data-color="#10b981"></span>
+                                    <span class="color-dot color-2" data-color="#3b82f6"></span>
+                                    <span class="color-dot color-3" data-color="#6366f1"></span>
+                                    <span class="color-dot color-4" data-color="#a855f7"></span>
+                                    <span class="color-dot color-5" data-color="#ec4899"></span>
+                                    <span class="color-dot color-6" data-color="#f43f5e"></span>
+                                    <span class="color-dot color-7" data-color="#ef4444"></span>
+                                    <span class="color-dot color-8" data-color="#f97316"></span>
+                                    <span class="color-dot color-9" data-color="#f59e0b"></span>
+                                    <span class="color-dot color-10" data-color="#eab308"></span>
+                                    <span class="color-dot color-11" data-color="#84cc16"></span>
+                                    <span class="color-dot color-12" data-color="#22c55e"></span>
+                                    <span class="color-dot color-13" data-color="#06b6d4"></span>
+                                    <span class="color-dot color-14" data-color="#64748b"></span>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-create" data-i18n="cat.criar">+ Criar Categoria</button>
+                        </form>
+                    </article>
+
+                    <article class="active-categories-container">
+                        <div class="container-header">
+                            <h2 data-i18n="cat.ativas">🤖 Categorias Ativas</h2>
+                            <input type="search" id="busca-categoria" class="busca-categoria" autocomplete="off"
+                                placeholder="Buscar categoria..." data-i18n-placeholder="cat.buscar"
+                                aria-label="Buscar categoria" data-i18n-aria-label="cat.buscar">
+                        </div>
+                        <div class="active-categories-grid" id="categories-container">
+                        </div>
+                    </article>
+                </section>
+            </main>
+        </div>
+
+        <div id="editModal" class="modal-overlay" style="display: none;">
+            <div class="modal-content card">
+                <h2 data-i18n="cat.editar">Editar Categoria</h2>
+                <form id="edit-form" class="category-form">
+                    <input type="hidden" id="edit-id">
+                    <div class="form-group">
+                        <label data-i18n="cat.editar_nome">Nome</label>
+                        <input type="text" id="edit-name" maxlength="50" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="cat.editar_limite">Limite (R$)</label>
+                        <input type="text" id="edit-limite" inputmode="decimal" placeholder="0,00">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="cat.editar_cor">Cor</label>
+                        <div class="color-picker-grid" id="edit-color-grid">
+                            <span class="color-dot color-1" data-color="#10b981"></span>
+                            <span class="color-dot color-2" data-color="#3b82f6"></span>
+                            <span class="color-dot color-3" data-color="#6366f1"></span>
+                            <span class="color-dot color-4" data-color="#a855f7"></span>
+                            <span class="color-dot color-5" data-color="#ec4899"></span>
+                            <span class="color-dot color-6" data-color="#f43f5e"></span>
+                            <span class="color-dot color-7" data-color="#ef4444"></span>
+                            <span class="color-dot color-8" data-color="#f97316"></span>
+                            <span class="color-dot color-9" data-color="#f59e0b"></span>
+                            <span class="color-dot color-10" data-color="#eab308"></span>
+                            <span class="color-dot color-11" data-color="#84cc16"></span>
+                            <span class="color-dot color-12" data-color="#22c55e"></span>
+                            <span class="color-dot color-13" data-color="#06b6d4"></span>
+                            <span class="color-dot color-14" data-color="#64748b"></span>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 20px;">
+                        <button type="button" id="btn-cancelar-edicao" class="btn-create" style="background: transparent; border: 1px solid #666;"
+                            data-i18n="comum.cancelar">Cancelar</button>
+                        <button type="submit" class="btn-create" data-i18n="cat.salvar_alteracoes">Salvar Alterações</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="deleteModal" class="modal-overlay" style="display: none;">
+            <div class="modal-content">
+                <h2 data-i18n="cat.confirmar_exclusao">Confirmar Exclusão</h2>
+                <p data-i18n="cat.confirmar_exclusao_texto">Tem certeza que deseja apagar esta categoria? Esta ação não pode ser desfeita.</p>
+                <div class="modal-actions">
+                    <button type="button" id="btn-cancelar-exclusao" class="btn-cancel" data-i18n="comum.cancelar">Cancelar</button>
+                    <button class="btn-delete" id="confirmDeleteBtn" data-i18n="cat.sim_apagar">Sim, apagar</button>
+                </div>
+            </div>
+        </div>
+
+        <script src="js/i18n.js"></script>
+        <script src="js/api.js"></script>
+        <script src="js/global.js"></script>
+        <script src="js/categories.js"></script>
+    </body>
+
+</html>

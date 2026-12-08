@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http://*:8080 https://*:8080; object-src 'none'; base-uri 'none'; form-action 'self'">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="manifest" href="manifest.json">
+        <meta name="theme-color" content="#0b0d0f">
+        <link rel="icon" href="icons/icone.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+        <title data-i18n="up.titulo_pagina">Organizador - Importar Extrato</title>
+
+        <link rel="stylesheet" href="./css/./style.css">
+        <link rel="stylesheet" href="./css/upload.css">
+        <link rel="stylesheet" href="./css/responsive.css">
+    </head>
+    <body>
+
+        <div class="app-container">
+            <aside class="sidebar">
+
+                <div class="sidebar-header">
+                    <div class="logo">
+                        <span class="icon">OF</span> Organizador
+                    </div>
+
+                    <div class="user-menu-container">
+                        <button class="user-profile-btn" id="userMenuBtn">
+                            <span class="user-initials">U</span>
+                            <span class="user-name">Usuário</span>
+                            <svg class="chevron-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+                        </button>
+
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="login.html" class="dropdown-item logout-button">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                                Sair da Conta
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <nav class="nav-menu">
+                    <a href="dashboard.html" class="nav-item active">Dashboard</a>
+                    <a href="categories.html" class="nav-item">Categories</a>
+                    <a href="transactions.html" class="nav-item">Transactions</a>
+                    <a href="analytics.html" class="nav-item">Analytics</a>
+                    <a href="reports.html" class="nav-item">Relatórios</a>
+                    <a href="upload.html" class="nav-item">Importar Extrato</a>
+                    <a href="scan-notes.html" class="nav-item">Notas e Comprovantes</a>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <header class="main-header">
+                    <h1 data-i18n="up.titulo">Importar Extrato</h1>
+                    <p data-i18n="up.subtitulo">Envie o extrato do banco para organizar e acompanhar seus gastos.</p>
+                </header>
+
+                <section class="upload-layout-grid">
+
+                    <div class="upload-left-column">
+
+                        <article class="card source-type-card">
+                            <h2 data-i18n="up.tipo">Tipo do extrato</h2>
+                            <p class="subtitle" data-i18n="up.tipo_sub">De onde vem este extrato</p>
+
+                            <div class="source-options">
+                                <div class="source-option-item active" data-origem="CARTAO_CREDITO">
+                                    <div class="radio-circle">
+                                        <div class="radio-inner"></div>
+                                    </div>
+                                    <span class="source-icon">💳</span>
+                                    <span class="source-label" data-i18n="up.cartao">Cartão de crédito</span>
+                                </div>
+
+                                <div class="source-option-item" data-origem="CONTA_BANCARIA">
+                                    <div class="radio-circle">
+                                        <div class="radio-inner"></div>
+                                    </div>
+                                    <span class="source-icon">🏦</span>
+                                    <span class="source-label" data-i18n="up.conta">Conta bancária</span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="card file-upload-card">
+                            <h2 data-i18n="up.arquivo">Arquivo</h2>
+                            <p class="subtitle" data-i18n="up.arquivo_sub">Escolha o arquivo do extrato para importar</p>
+
+                            <div class="drop-zone">
+                                <div class="drop-zone-icon">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                                    </svg>
+                                </div>
+                                <p class="drop-zone-text" data-i18n="comum.clique_ou_arraste">Clique para enviar ou arraste o arquivo</p>
+                                <span class="drop-zone-subtext" data-i18n="up.so_extratos">Extratos em PDF</span>
+                                <input type="file" id="extrato-file-input" accept=".pdf" style="display: none;">
+                            </div>
+                        </article>
+
+                        <article class="card recent-uploads-card">
+                            <h2 data-i18n="up.recentes">Uploads Recentes</h2>
+                            <p class="subtitle">Suas últimas faturas de cartão importadas</p>
+
+                            <div class="uploads-list" id="historico-uploads"></div>
+                        </article>
+
+                    </div>
+
+                    <aside class="upload-right-column">
+
+                        <div class="card tips-card dicas-bloco" data-dicas="CARTAO_CREDITO">
+                            <div class="tips-header">
+                                <h2 data-i18n="up.dicas_cartao"></h2>
+                                <p class="subtitle" data-i18n="up.dicas_sub"></p>
+                            </div>
+                            <div class="tips-grid">
+                                <div class="tip-item">
+                                    <span class="tip-icon">📄</span>
+                                    <div class="tip-text">
+                                        <h3 data-i18n="up.dica_pdf_titulo"></h3>
+                                        <p data-i18n="up.dica_pdf"></p>
+                                    </div>
+                                </div>
+                                <div class="tip-item">
+                                    <span class="tip-icon">🗓️</span>
+                                    <div class="tip-text">
+                                        <h3 data-i18n="up.dica_vencimento_titulo"></h3>
+                                        <p data-i18n="up.dica_vencimento"></p>
+                                    </div>
+                                </div>
+                                <div class="tip-item">
+                                    <span class="tip-icon">↩️</span>
+                                    <div class="tip-text">
+                                        <h3 data-i18n="up.dica_estorno_titulo"></h3>
+                                        <p data-i18n="up.dica_estorno"></p>
+                                    </div>
+                                </div>
+                                <div class="tip-item">
+                                    <span class="tip-icon">🔁</span>
+                                    <div class="tip-text">
+                                        <h3 data-i18n="up.dica_reenviar_titulo"></h3>
+                                        <p data-i18n="up.dica_reenviar"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card tips-card dicas-bloco" data-dicas="CONTA_BANCARIA" hidden>
+                            <div class="tips-header">
+                                <h2 data-i18n="up.dicas_conta"></h2>
+                                <p class="subtitle" data-i18n="up.dicas_sub"></p>
+                            </div>
+                            <div class="tips-grid">
+                                <div class="tip-item">
+                                    <span class="tip-icon">📄</span>
+                                    <div class="tip-text">
+                                        <h3 data-i18n="up.dica_pdf_titulo"></h3>
+                                        <p data-i18n="up.dica_pdf"></p>
+                                    </div>
+                                </div>
+                                <div class="tip-item">
+                                    <span class="tip-icon">📅</span>
+                                    <div class="tip-text">
+                                        <h3 data-i18n="up.dica_periodo_titulo"></h3>
+                                        <p data-i18n="up.dica_periodo"></p>
+                                    </div>
+                                </div>
+                                <div class="tip-item">
+                                    <span class="tip-icon">🐷</span>
+                                    <div class="tip-text">
+                                        <h3 data-i18n="up.dica_poupanca_titulo"></h3>
+                                        <p data-i18n="up.dica_poupanca"></p>
+                                    </div>
+                                </div>
+                                <div class="tip-item">
+                                    <span class="tip-icon">💳</span>
+                                    <div class="tip-text">
+                                        <h3 data-i18n="up.dica_fatura_titulo"></h3>
+                                        <p data-i18n="up.dica_fatura"></p>
+                                    </div>
+                                </div>
+                                <div class="tip-item">
+                                    <span class="tip-icon">🔁</span>
+                                    <div class="tip-text">
+                                        <h3 data-i18n="up.dica_reenviar_titulo"></h3>
+                                        <p data-i18n="up.dica_reenviar"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </aside>
+
+                </section>
+            </main>
+        </div>
+
+        <script src="js/i18n.js"></script>
+        <script src="js/api.js"></script>
+        <script src="js/global.js"></script>
+        <script src="./js/upload.js"></script>
+
+    </body>
+</html>

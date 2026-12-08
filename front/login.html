@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http://*:8080 https://*:8080; object-src 'none'; base-uri 'none'; form-action 'self'">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="manifest" href="manifest.json">
+        <meta name="theme-color" content="#0b0d0f">
+        <link rel="icon" href="icons/icone.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+        <title data-i18n="login.titulo_pagina">Organizador - Login</title>
+        <link rel="stylesheet" href="./css/style.css">
+        <link rel="stylesheet" href="./css/login.css"> </head>
+    <body>
+
+        <div class="login-wrapper">
+            <main class="login-card">
+
+                <div class="login-logo">
+                    <span class="icon">OF</span> Organizador
+                </div>
+
+                <header class="login-header">
+                    <h2 data-i18n="login.boas_vindas">Bem-vindo de volta</h2>
+                    <p data-i18n="login.instrucao">Insira suas credenciais para acessar o painel</p>
+                </header>
+
+                <form class="login-form">
+
+                    <div class="input-group">
+                        <label for="email" data-i18n="login.usuario">E-mail / Usuário</label>
+                        <input type="text" id="email" name="email" autocomplete="username" placeholder="seu@email.com ou usuário" data-i18n-placeholder="login.usuario_placeholder" required>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="label-wrapper">
+                            <label for="password" data-i18n="login.senha">Senha</label>
+                            <a href="esqueci-senha.html" class="forgot-link" data-i18n="login.esqueceu">Esqueceu a senha?</a>
+                        </div>
+                        <input type="password" id="password" name="password" autocomplete="current-password" placeholder="••••••••" required>
+                    </div>
+
+                    <button type="submit" class="btn-login" data-i18n="login.entrar">Entrar</button>
+                </form>
+
+                <form class="login-form" id="form-codigo" hidden>
+                    <div class="mensagem-form" id="mensagem-codigo" hidden></div>
+                    <div class="input-group">
+                        <label for="codigo" data-i18n="login.codigo">Código de verificação</label>
+                        <input type="text" id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="11" placeholder="123456" required>
+                        <p class="dica-codigo" data-i18n="login.codigo_dica">Abra o app autenticador e digite o código de 6 dígitos do Organizador. Sem o celular? Use um código de recuperação.</p>
+                    </div>
+                    <button type="submit" class="btn-login" data-i18n="login.confirmar_codigo">Confirmar</button>
+                    <p class="login-voltar"><a href="login.html" class="signup-link" data-i18n="login.voltar_senha">← Entrar com outra conta</a></p>
+                </form>
+
+                <footer class="login-footer">
+                    <p><span data-i18n="login.sem_conta">Não tem uma conta?</span> <a href="#" class="signup-link" data-i18n="login.solicitar">Solicitar acesso</a></p>
+                </footer>
+
+            </main>
+
+            <script src="js/i18n.js"></script>
+            <script src="js/api.js"></script>
+            <script src="./js/login.js"></script>
+
+        </div>
+
+    </body>
+</html>

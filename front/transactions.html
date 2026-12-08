@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http://*:8080 https://*:8080; object-src 'none'; base-uri 'none'; form-action 'self'">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="manifest" href="manifest.json">
+        <meta name="theme-color" content="#0b0d0f">
+        <link rel="icon" href="icons/icone.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+        <title data-i18n="tr.titulo_pagina">Organizador - Transações</title>
+
+        <link rel="stylesheet" href="./css/style.css">
+        <link rel="stylesheet" href="./css/transactions.css">
+        <link rel="stylesheet" href="./css/responsive.css">
+    </head>
+
+    <body>
+
+        <div class="app-container">
+            <aside class="sidebar">
+
+                <div class="sidebar-header">
+                    <div class="logo">
+                        <span class="icon">OF</span> Organizador
+                    </div>
+
+                    <div class="user-menu-container">
+                        <button class="user-profile-btn" id="userMenuBtn">
+                            <span class="user-initials">U</span>
+                            <span class="user-name">Usuário</span>
+                            <svg class="chevron-icon" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.5">
+                                <path d="M6 9l6 6 6-6" />
+                            </svg>
+                        </button>
+
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="login.html" class="dropdown-item logout-button">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                    <polyline points="16 17 21 12 16 7"></polyline>
+                                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                                </svg>
+                                Sair da Conta
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <nav class="nav-menu">
+                    <a href="dashboard.html" class="nav-item">Dashboard</a>
+                    <a href="categories.html" class="nav-item">Categories</a>
+                    <a href="transactions.html" class="nav-item active">Transactions</a>
+                    <a href="analytics.html" class="nav-item">Analytics</a>
+                    <a href="reports.html" class="nav-item">Relatórios</a>
+                    <a href="upload.html" class="nav-item">Importar Extrato</a>
+                    <a href="scan-notes.html" class="nav-item">Notas e Comprovantes</a>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <header class="main-header">
+                    <h1 data-i18n="tr.titulo">Transações</h1>
+                    <p data-i18n="tr.subtitulo">Revise e organize seus gastos.</p>
+                </header>
+
+                <section class="transactions-toolbar">
+
+                    <div class="toolbar-left">
+
+                        <div class="search-wrapper">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="search-input" placeholder="Buscar por nome ou valor..." data-i18n-placeholder="tr.buscar" data-i18n-title="tr.buscar_dica">
+                        </div>
+
+                        <div class="calendario-filtro">
+                            <button type="button" id="month-filter" class="month-input" aria-haspopup="dialog" aria-expanded="false">
+                                <span class="calendario-texto">Todas as datas</span>
+                                <span class="calendario-icone" aria-hidden="true">📅</span>
+                            </button>
+                        </div>
+
+                        <select class="filter-dropdown" id="source-filter">
+                            <option value="" data-i18n="tr.todas_origens">Todas as origens</option>
+                            <optgroup label="Extratos" data-i18n-label="tr.grupo_extratos">
+                                <option value="credit" data-i18n="tr.cartao">💳 Cartão de crédito</option>
+                                <option value="bank" data-i18n="tr.conta">🏦 Conta bancária</option>
+                            </optgroup>
+                            <optgroup label="Uploads / Comprovantes" data-i18n-label="tr.grupo_comprovantes">
+                                <option value="pix">📱 Pix</option>
+                                <option value="boleto">📄 Boleto</option>
+                                <option value="nota_fiscal" data-i18n="tr.nota">🧾 Nota fiscal</option>
+                            </optgroup>
+                            <optgroup label="Lançadas à mão" data-i18n-label="tr.grupo_manual">
+                                <option value="manual" data-i18n="tr.filtro_manual">✍️ Todas as lançadas à mão</option>
+                                <option value="dinheiro" data-i18n="tr.filtro_dinheiro">💵 Dinheiro</option>
+                            </optgroup>
+                        </select>
+
+                        <select class="filter-dropdown" id="category-filter">
+                            <option value="" data-i18n="tr.todas_categorias">Todas as categorias</option>
+                        </select>
+
+                        <select class="filter-dropdown" id="status-filter">
+                            <option value="" data-i18n="tr.todos_status">Todos os status</option>
+                            <option value="pendente" data-i18n="tr.pendentes_revisao">⏳ Pendentes de revisão</option>
+                        </select>
+                    </div>
+
+                    <div class="toolbar-right">
+                        <button type="button" class="btn-ultimo-upload btn-nova-transacao" id="btn-nova-transacao" data-i18n="tr.nova">+ Nova transação</button>
+                        <button type="button" class="btn-ultimo-upload" id="btn-ultimo-upload" data-i18n="tr.ultimo_upload">📥 Último upload</button>
+                    </div>
+
+                </section>
+
+                <section class="card banner-upload" id="banner-upload" hidden>
+                    <div class="banner-upload-info">
+                        <strong id="banner-upload-titulo"></strong>
+                        <span id="banner-upload-detalhe"></span>
+                    </div>
+                    <div class="banner-upload-acoes">
+                        <button type="button" class="btn-banner btn-banner-perigo" id="btn-apagar-upload" data-i18n="tr.apagar_upload">🗑️ Apagar este upload</button>
+                        <button type="button" class="btn-banner" id="btn-sair-upload" data-i18n="tr.tirar_destaque">✕ Tirar destaque</button>
+                    </div>
+                </section>
+
+                <section class="card transactions-table-card">
+                    <div class="table-responsive">
+                        <table class="main-transactions-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="tr.col_data">Data</th>
+                                    <th data-i18n="tr.col_descricao">Descrição</th>
+                                    <th data-i18n="tr.col_categoria">Categoria</th>
+                                    <th data-i18n="tr.col_origem">Origem</th>
+                                    <th class="th-valor" aria-sort="none">
+                                        <button type="button" id="ordenar-valor" class="btn-ordenar" data-i18n-title="tr.ordenar_valor_dica">
+                                            <span data-i18n="tr.col_valor">Valor</span>
+                                            <span class="seta-ordem" aria-hidden="true">⇅</span>
+                                        </button>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+
+            <div id="novaModal" class="modal-overlay" style="display: none;">
+                <div class="modal-content">
+                    <h2 data-i18n="tr.nova_titulo">Nova transação</h2>
+                    <p class="modal-subtitulo" data-i18n="tr.nova_sub">Para o que não aparece em nenhum extrato importado (dinheiro vivo, Pix de outra conta...). O que já vem no extrato entraria duas vezes.</p>
+                    <form id="nova-form" class="form-transacao">
+                        <div class="tipo-escolha" role="radiogroup">
+                            <label><input type="radio" name="nova-tipo" value="SAIDA" checked> <span data-i18n="tr.nova_saida">Saída (gasto)</span></label>
+                            <label><input type="radio" name="nova-tipo" value="ENTRADA"> <span data-i18n="tr.nova_entrada">Entrada</span></label>
+                        </div>
+
+                        <label for="nova-descricao" data-i18n="tr.revisao_descricao">Descrição</label>
+                        <input type="text" id="nova-descricao" maxlength="255" required placeholder="Ex.: Feira, almoço, Pix para..." data-i18n-placeholder="tr.nova_descricao_ex">
+
+                        <div class="form-linha">
+                            <div class="form-campo">
+                                <label for="nova-valor" data-i18n="tr.revisao_valor">Valor (R$)</label>
+                                <input type="text" id="nova-valor" inputmode="decimal" required placeholder="0,00">
+                            </div>
+                            <div class="form-campo">
+                                <span class="form-rotulo" data-i18n="tr.revisao_data">Data</span>
+                                <div class="calendario-filtro">
+                                    <button type="button" id="nova-data" class="campo-modal campo-data" aria-haspopup="dialog" aria-expanded="false">
+                                        <span class="calendario-texto"></span>
+                                        <span class="calendario-icone" aria-hidden="true"></span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-linha">
+                            <div class="form-campo">
+                                <span class="form-rotulo" data-i18n="tr.col_origem">Origem</span>
+                                <select id="nova-origem" class="campo-modal">
+                                    <option value="DINHEIRO" data-i18n="tr.origem_dinheiro">💵 Dinheiro</option>
+                                    <option value="PIX" data-i18n="tr.origem_pix">📱 Pix</option>
+                                    <option value="CONTA_BANCARIA" data-i18n="tr.origem_conta">🏦 Conta</option>
+                                    <option value="CARTAO_CREDITO" data-i18n="tr.origem_cartao">💳 Cartão</option>
+                                    <option value="BOLETO" data-i18n="tr.origem_boleto">📄 Boleto</option>
+                                </select>
+                            </div>
+                            <div class="form-campo">
+                                <span class="form-rotulo" data-i18n="tr.revisao_categoria">Categoria</span>
+                                <select id="nova-categoria" class="campo-modal"></select>
+                            </div>
+                        </div>
+                        <p class="form-dica" id="nova-dica-origem"></p>
+
+                        <div class="modal-acoes">
+                            <button type="button" class="btn-modal btn-cancelar" id="nova-cancelar" data-i18n="comum.cancelar">Cancelar</button>
+                            <button type="submit" class="btn-modal btn-confirmar" data-i18n="tr.nova_salvar">Adicionar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="detalheModal" class="modal-overlay" style="display: none;">
+                <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="detalhe-titulo">
+                    <h2 id="detalhe-titulo" data-i18n="tr.detalhe_titulo">Detalhes da transação</h2>
+                    <p id="detalhe-descricao" class="detalhe-descricao"></p>
+                    <p id="detalhe-valor" class="detalhe-valor"></p>
+                    <dl class="detalhe-campos">
+                        <div><dt data-i18n="tr.col_data">Data</dt><dd id="detalhe-data"></dd></div>
+                        <div><dt data-i18n="tr.detalhe_tipo">Tipo</dt><dd id="detalhe-tipo"></dd></div>
+                        <div><dt data-i18n="tr.col_origem">Origem</dt><dd id="detalhe-origem"></dd></div>
+                        <div><dt data-i18n="tr.col_categoria">Categoria</dt><dd id="detalhe-categoria"></dd></div>
+                    </dl>
+                    <div id="detalhe-etiquetas" class="desc-etiquetas detalhe-etiquetas"></div>
+                    <div class="modal-acoes">
+                        <button type="button" class="btn-modal btn-cancelar" id="detalhe-fechar" data-i18n="tr.detalhe_fechar">Fechar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="reviewModal" class="modal-overlay" style="display: none;">
+                <div class="modal-content">
+                    <h2 data-i18n="tr.revisao_titulo">Revisar leitura da IA</h2>
+                    <p class="modal-subtitulo" data-i18n="tr.revisao_sub">Confira o que foi lido do comprovante, corrija se precisar e confirme.</p>
+                    <form id="review-form">
+                        <input type="hidden" id="review-id">
+                        <label for="review-descricao" data-i18n="tr.revisao_descricao">Descrição</label>
+                        <input type="text" id="review-descricao" maxlength="255" required>
+
+                        <label for="review-valor" data-i18n="tr.revisao_valor">Valor (R$)</label>
+                        <input type="text" id="review-valor" inputmode="decimal" required>
+
+                        <label for="review-data" data-i18n="tr.revisao_data">Data</label>
+                        <input type="date" id="review-data" required>
+
+                        <label for="review-categoria" data-i18n="tr.revisao_categoria">Categoria</label>
+                        <select id="review-categoria"></select>
+
+                        <div class="modal-acoes">
+                            <button type="button" class="btn-modal btn-descartar" id="review-descartar" data-i18n="tr.descartar">Descartar</button>
+                            <button type="button" class="btn-modal btn-cancelar" id="review-cancelar" data-i18n="comum.cancelar">Cancelar</button>
+                            <button type="submit" class="btn-modal btn-confirmar" data-i18n="tr.confirmar">Confirmar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <script src="js/i18n.js"></script>
+        <script src="js/api.js"></script>
+        <script src="js/global.js"></script>
+        <script src="js/calendario.js"></script>
+        <script src="js/menu-select.js"></script>
+        <script src="js/transactions.js"></script>
+
+    </body>
+
+</html>

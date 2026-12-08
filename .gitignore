@@ -1,0 +1,55 @@
+# =========================================================================
+# MAVEN 
+# =========================================================================
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.next
+pom.xml.sonarDeps
+pom.xml.versionsBackup
+release.properties
+
+# =========================================================================
+# IDE - INTELLIJ IDEA (Configurações locais do seu editor)
+# =========================================================================
+.idea/
+*.iml
+*.iws
+out/
+.pytest_cache/
+
+# =========================================================================
+# OUTRAS IDES 
+# =========================================================================
+.classpath
+.project
+.settings/
+.factorypath
+.vscode/
+
+# =========================================================================
+# SISTEMA OPERACIONAL
+# =========================================================================
+Thumbs.db
+db.mkdir
+desktop.ini
+.DS_Store
+
+# =========================================================================
+# LOGS E ARQUIVOS TEMPORÁRIOS
+# =========================================================================
+*.log
+.mvn/wrapper/maven-wrapper.jar
+# Segredos e certificados (nunca versionar)
+.env
+*.env
+*.p12
+*.pfx
+*.jks
+*.pem
+*.key
+
+# Dados reais: backups do banco (têm as transações e os hashes das senhas)
+back-end/finance-api/db/backup/*.sql
+back-end/finance-api/db/backup/*.sql.gz
+*.tgz

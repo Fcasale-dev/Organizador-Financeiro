@@ -1,0 +1,82 @@
+.rel-exportar-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.rel-exportar-texto {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.4;
+    margin-bottom: 16px;
+}
+
+.rel-formatos {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.rel-formato {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.rel-formato.selecionado {
+    border-color: var(--accent-green);
+    background-color: var(--accent-green-alpha);
+    color: var(--accent-green);
+}
+
+.rel-formato:not(.selecionado):hover {
+    border-color: var(--text-muted);
+}
+
+.rel-exportar-card .btn-action {
+    margin-top: auto;
+}
+
+.rel-exportar-aviso {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    margin-top: 10px;
+    text-align: center;
+}
+
+.rel-exportar-aviso[hidden] {
+    display: none;
+}
+
+.rel-mes-escolha {
+    margin-bottom: 16px;
+}
+
+.rel-mes-escolha[hidden] {
+    display: none;
+}
+
+.rel-mes-escolha .menu-select {
+    display: block;
+}
+
+.rel-mes-select {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.rel-mes-select:hover {
+    border-color: var(--text-muted);
+}

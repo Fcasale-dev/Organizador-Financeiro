@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http://*:8080 https://*:8080; object-src 'none'; base-uri 'none'; form-action 'self'">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="manifest" href="manifest.json">
+        <meta name="theme-color" content="#0b0d0f">
+        <link rel="icon" href="icons/icone.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+        <title data-i18n="esqueci.titulo_pagina">Organizador - Esqueci a senha</title>
+        <link rel="stylesheet" href="./css/style.css">
+        <link rel="stylesheet" href="./css/login.css">
+    </head>
+    <body>
+
+        <div class="login-wrapper">
+            <main class="login-card">
+
+                <div class="login-logo">
+                    <span class="icon">OF</span> Organizador
+                </div>
+
+                <header class="login-header">
+                    <h2 data-i18n="esqueci.titulo">Esqueceu a senha?</h2>
+                    <p data-i18n="esqueci.instrucao">Informe o e-mail da sua conta e enviaremos um link para criar uma senha nova.</p>
+                </header>
+
+                <form class="login-form" id="form-esqueci">
+                    <div class="mensagem-form" id="mensagem" hidden></div>
+
+                    <div class="input-group">
+                        <label for="email" data-i18n="esqueci.email">E-mail</label>
+                        <input type="email" id="email" name="email" placeholder="seu@email.com" data-i18n-placeholder="esqueci.email_placeholder" maxlength="100" required>
+                    </div>
+
+                    <button type="submit" class="btn-login" data-i18n="esqueci.enviar">Enviar link</button>
+                </form>
+
+                <footer class="login-footer">
+                    <p><a href="login.html" class="signup-link" data-i18n="esqueci.voltar">← Voltar para o login</a></p>
+                </footer>
+
+            </main>
+        </div>
+
+        <script src="js/i18n.js"></script>
+        <script src="js/api.js"></script>
+        <script src="js/esqueci-senha.js"></script>
+    </body>
+</html>

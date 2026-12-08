@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http://*:8080 https://*:8080; object-src 'none'; base-uri 'none'; form-action 'self'">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="manifest" href="manifest.json">
+        <meta name="theme-color" content="#0b0d0f">
+        <link rel="icon" href="icons/icone.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+        <meta name="referrer" content="no-referrer">
+        <title data-i18n="redefinir.titulo_pagina">Organizador - Nova senha</title>
+        <link rel="stylesheet" href="./css/style.css">
+        <link rel="stylesheet" href="./css/login.css">
+    </head>
+    <body>
+
+        <div class="login-wrapper">
+            <main class="login-card">
+
+                <div class="login-logo">
+                    <span class="icon">OF</span> Organizador
+                </div>
+
+                <header class="login-header">
+                    <h2 data-i18n="redefinir.titulo">Criar senha nova</h2>
+                    <p data-i18n="redefinir.instrucao">Escolha uma senha com pelo menos 10 caracteres.</p>
+                </header>
+
+                <form class="login-form" id="form-redefinir">
+                    <div class="mensagem-form" id="mensagem" hidden></div>
+
+                    <div class="input-group">
+                        <label for="nova-senha" data-i18n="redefinir.nova">Senha nova</label>
+                        <input type="password" id="nova-senha" autocomplete="new-password" minlength="10" maxlength="72" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="confirmar-senha" data-i18n="redefinir.repetir">Repita a senha nova</label>
+                        <input type="password" id="confirmar-senha" autocomplete="new-password" minlength="10" maxlength="72" required>
+                    </div>
+
+                    <div class="input-group" id="grupo-codigo" hidden>
+                        <label for="codigo" data-i18n="redefinir.codigo">Código do app autenticador</label>
+                        <input type="text" id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="11">
+                        <p class="dica-codigo" data-i18n="redefinir.codigo_dica">Sua conta tem verificação em duas etapas: digite o código do app ou um código de recuperação.</p>
+                    </div>
+
+                    <button type="submit" class="btn-login" data-i18n="redefinir.salvar">Salvar senha nova</button>
+                </form>
+
+                <footer class="login-footer">
+                    <p><a href="login.html" class="signup-link" data-i18n="esqueci.voltar">← Voltar para o login</a></p>
+                </footer>
+
+            </main>
+        </div>
+
+        <script src="js/i18n.js"></script>
+        <script src="js/api.js"></script>
+        <script src="js/redefinir-senha.js"></script>
+    </body>
+</html>
