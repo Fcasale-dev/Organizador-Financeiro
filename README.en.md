@@ -1,48 +1,52 @@
 # Organizador
 
-[Português](README.md) · **English**
+[Português](README.md) · English
 
-A personal finance organizer built for how Brazilian banks actually work. Upload your bank statement and credit card bill as PDF, your Pix and boleto receipts, or a photo of a receipt (nota fiscal), and Organizador turns everything into categorized transactions with a monthly budget, charts and reports. It runs as an installed app on your phone, even offline.
+A personal finance organizer built around Brazilian bank statements. It takes checking account statements and credit card bills as PDF, Pix and boleto receipts, and photos of store receipts (notas fiscais), and turns them into categorized transactions with a monthly budget, charts and reports. It runs in the browser or installed on a phone, and keeps working offline.
 
----
+## What it does
 
-## Features
+### Importing
 
-### Automatic import
-- **Bank statement and credit card bill (PDF).** The document type is detected automatically and every line becomes a transaction with date, amount and description.
-- **Santander consolidated statement (checking + savings in one PDF).** The parsed lines are checked against the balances printed by the bank: if they don't add up, nothing is imported. Money that only moves between your own accounts (checking ↔ savings) is left out of the totals.
-- **Pix and boleto receipts (PDF):** reads amount, date, recipient and transaction ID.
-- **Receipt by photo.** The image is read by AI (Google Gemini) and the company's CNPJ is looked up to identify the store. It comes in as *pending* and only counts after you review it.
-- **No duplicates.** A repeated file, an already imported line, a card bill that also shows up as a payment in the checking account, a receipt or manual entry that later arrives in the statement: all of them are recognized and linked, never counted twice.
-- **Sensitive data masked.** National ID (CPF), branch, account and card numbers are stripped from descriptions before saving.
+Account statements and card bills are parsed straight from the PDF. The document type is detected from its content: a card bill uploaded where a statement was expected (or the other way around) is rejected with a warning instead of becoming wrong transactions.
 
-### Organization
-- **Categorization that learns.** When you categorize a transaction, Organizador creates a rule from the description's words and applies it to future imports. It also offers to apply the same category to similar transactions.
-- **Color-coded categories**, per user.
-- **Refunds linked to the purchase:** both leave the totals. Card chargebacks reduce the expense.
-- **Manual entries** for expenses and income, linked automatically to the statement line when it arrives.
+Santander's consolidated statement (checking and savings in one file) has its own parser: the sum of the lines is checked against the balances printed by the bank, and if it doesn't match, nothing is imported. Transfers between checking and savings stay out of the totals, since the money only moved.
 
-### Seeing your money
-- **Dashboard** with the current month, budget (warning when getting close to and when over the limit), latest transactions and pending items.
-- **Analytics:** income × expenses month by month, largest expense, daily average and spending per category. Charts are built with plain HTML/CSS, no charting library.
-- **Yearly or monthly report** exported as **PDF** and **spreadsheet (.xlsx)**, generated on the server.
-- **Filters** by period, source, category and status, plus search by name or amount.
+It also accepts:
+- Pix and boleto receipts as PDF (amount, date, recipient and transaction ID);
+- receipt photos, read by Google Gemini, with a CNPJ lookup to identify the store. A receipt stays pending until reviewed and only then counts toward the totals.
 
-### Mobile app (PWA)
-- **Installable** from the browser, with its own icon and full screen, no app store needed.
-- **Offline mode:** without internet the app shows the latest copy of your data, with transactions, charts and totals fully working. The copy is refreshed every time the app opens online.
-- **Expenses added offline** show up as "waiting to sync" and are sent automatically when the connection returns, never duplicated even if the upload is retried.
-- **Portuguese and English**, chosen per user.
+Nothing is counted twice. Repeated files, lines already imported, card payments that also show up in the checking statement, receipts or manual entries that later arrive through the statement: all of these are recognized and linked to the right transaction. Before saving, CPF, branch, account and card numbers are stripped from descriptions.
+
+### Categories and rules
+
+When a transaction gets a category, the system stores a rule based on the words in its description and applies it to future imports, and it also offers the same category for similar transactions already in the database. Each user has their own color-coded categories.
+
+Refunds can be linked to the original purchase, which takes both out of the totals. A card chargeback reduces the expense instead of counting as income. Manual entries link themselves to the statement line once it arrives.
+
+### Dashboard, analytics and reports
+
+- Dashboard with the current month, budget (warns at 80% and when exceeded), latest transactions and pending receipts.
+- Analytics for income and expenses per month, largest expense, daily average and spending by category. Charts are plain HTML and CSS, no charting library.
+- Yearly or single-month report as PDF and as an .xlsx spreadsheet, generated on the server.
+- Filters by period, source, category and status, plus search by description or amount.
+
+### Mobile and offline
+
+It's a PWA, so it can be installed from the browser and used as an app, no store involved. Every time the app opens online, it saves a copy of the data on the device. Without a connection the screens use that copy, and transactions, charts and totals keep working; only exporting, importing and editing are blocked.
+
+An expense added offline shows up as "waiting to sync" and is saved to the database when the connection comes back. Each entry carries a unique ID, so a retry never creates a duplicate.
+
+The interface is available in Portuguese and English, chosen per user.
 
 ### Security
-- Login with an **HttpOnly + SameSite=Strict cookie** and a 24 h JWT. Logging out ends the session on every device.
-- Optional **two-factor authentication (TOTP)**, compatible with Google Authenticator and similar apps, with QR code and 8 recovery codes. The secret is **encrypted (AES-256-GCM)** in the database.
-- **Password reset by e-mail:** single-use link valid for 30 minutes, stored only as a hash, with per-address and daily request limits. Every password change sends a notification e-mail.
-- **Login attempt lockout** per account and per device.
-- **BCrypt** passwords, security headers (CSP, Referrer-Policy, Permissions-Policy), and uploads validated by their content, with size and page limits.
-- The server is not exposed to the internet: access only through a private network (Tailscale), with an encrypted daily backup stored off the server.
 
----
+- Session in an HttpOnly, SameSite=Strict cookie with a 24-hour JWT. Logging out ends the session on every device.
+- Optional two-factor authentication (TOTP), compatible with Google Authenticator and similar apps, with 8 recovery codes. The secret is stored encrypted with AES-256-GCM.
+- Password reset by e-mail with a single-use link valid for 30 minutes, stored only as a hash and rate limited. Every password change sends a notification e-mail.
+- Login attempt lockout per account and per device.
+- BCrypt passwords, CSP, Referrer-Policy and Permissions-Policy headers, and uploads validated by content with size and page limits.
+- In production the API is not exposed to the internet: access only through a private Tailscale network, and the daily backup leaves the machine encrypted.
 
 ## Architecture
 
@@ -59,9 +63,9 @@ REST API - Java 21 + Spring Boot 4
 MySQL 8.4
 ```
 
-- **Front-end with no build step and no framework:** each page loads its scripts in order. Totals and charts are computed on the device, which is what makes the full offline mode possible.
-- **Layered back-end**, with business rules concentrated in the *services*: parsing each document type, categorization, de-duplication and reports.
-- **Database versioned by numbered SQL migrations**, plus a `schema.sql` that creates it from scratch.
+The front-end has no build step and no framework; each page loads its scripts in order. Since totals and charts are computed on the device, offline mode works without a stripped-down version of the screens.
+
+On the back-end, the business rules live in the services: parsing each document type, categorization, de-duplication and reports. The database evolves through numbered SQL migrations, and `schema.sql` creates the current version from scratch.
 
 ## Tech stack
 
@@ -73,30 +77,30 @@ MySQL 8.4
 | AI | Google Gemini (receipt reading) |
 | Infra | Linux, systemd, Tailscale, nftables, encrypted backup with age |
 
-## Project structure
+## Structure
 
 ```
 front/                  pages, styles, scripts, icons, manifest and service worker
 back-end/finance-api/   Spring Boot API (Maven)
   db/schema.sql         creates the database from scratch
-  db/migracoes/         numbered database migrations
+  db/migracoes/         numbered migrations
 documentacao/
-  GUIA-DO-PROGRAMADOR.txt   detailed technical reference (Portuguese)
+  GUIA-DO-PROGRAMADOR.txt   technical reference (Portuguese)
 ```
 
-The code, identifiers and technical docs are in Portuguese.
+Code, identifiers and technical docs are in Portuguese.
 
 ## Running locally
 
-Requirements: **JDK 21** and **MySQL 8.4**.
+You need JDK 21 and MySQL 8.4.
 
 1. Create the database with `back-end/finance-api/db/schema.sql` and a dedicated database user for the app (steps in `db/LEIA-ME-BANCO.md`).
 2. Copy `back-end/finance-api/.env.exemplo` to `.env` and fill it in.
-3. Start the API with `back-end/finance-api/iniciar-api-linux.sh` (or `iniciar-api-windows.bat`). It listens on `127.0.0.1:8080`.
-4. Serve the `front/` folder with a static server on port 5500 (for example VS Code's Live Server).
+3. Start the API with `back-end/finance-api/iniciar-api-linux.sh` (or `iniciar-api-windows.bat`); it listens on `127.0.0.1:8080`.
+4. Serve the `front/` folder on port 5500 (VS Code's Live Server works).
 
----
+Endpoints, domain rules, configuration and security details are in the [developer guide](documentacao/GUIA-DO-PROGRAMADOR.txt) (Portuguese).
 
 ## License
 
-© 2026 Felipe de Souza Casale. **All rights reserved.** You may read the code and run it locally for personal study and evaluation, non-commercially. Any other use (commercial, copying into another project, redistribution) requires written permission: open an issue. See [LICENSE](LICENSE).
+© 2026 Felipe de Souza Casale. All rights reserved. The code may be read and run locally for personal study and evaluation, non-commercially. Any other use, such as commercial use, reusing parts in another project or redistribution, requires written permission; to ask, open an issue. Full text in [LICENSE](LICENSE).

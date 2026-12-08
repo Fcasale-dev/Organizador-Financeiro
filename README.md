@@ -1,48 +1,52 @@
 # Organizador
 
-**Português** · [English](README.en.md)
+Português · [English](README.en.md)
 
-Organizador financeiro pessoal feito para a realidade dos bancos brasileiros. Você sobe o extrato e a fatura em PDF, os comprovantes de Pix e boleto ou a foto de uma nota fiscal, e o Organizador transforma tudo em transações categorizadas, com orçamento do mês, gráficos e relatórios. Funciona como app instalado no celular, inclusive sem internet.
+Organizador financeiro pessoal pensado para os extratos de bancos brasileiros. Recebe o extrato e a fatura do cartão em PDF, comprovantes de Pix e boleto e fotos de nota fiscal, e transforma tudo em transações categorizadas, com orçamento mensal, gráficos e relatórios. Roda no navegador ou instalado no celular, e continua funcionando sem internet.
 
----
+## O que ele faz
 
-## Funcionalidades
+### Importação
 
-### Importação automática
-- **Extrato da conta e fatura do cartão em PDF.** O tipo do documento é reconhecido sozinho e cada linha vira uma transação com data, valor e descrição.
-- **Extrato consolidado do Santander (conta corrente + poupança no mesmo PDF).** A soma das linhas é conferida com os saldos impressos pelo banco: se não bater, nada é importado. Dinheiro que só muda de lugar (conta ↔ poupança) fica fora dos totais.
-- **Comprovantes de Pix e boleto em PDF.** Lê valor, data, quem recebeu e o identificador da transação.
-- **Nota fiscal por foto.** A imagem é lida por IA (Google Gemini) e o CNPJ é consultado para identificar o estabelecimento. A nota entra como *pendente* e só conta nos totais depois que você confere.
-- **Sem duplicar.** Arquivo repetido, linha já importada, fatura que também aparece como pagamento na conta, nota ou gasto manual que depois chega pelo extrato: tudo é reconhecido e ligado, sem contar duas vezes.
-- **Dados sensíveis mascarados.** CPF, agência, conta e número de cartão são removidos da descrição antes de gravar.
+O extrato da conta e a fatura do cartão são lidos direto do PDF. O tipo do documento é detectado pelo conteúdo: uma fatura enviada no lugar do extrato (ou o contrário) é recusada com aviso, em vez de virar transação errada.
 
-### Organização
-- **Categorização que aprende.** Ao categorizar uma transação, o Organizador cria uma regra pelas palavras da descrição e aplica nas próximas importações. Também oferece aplicar a mesma categoria nas transações parecidas.
-- **Categorias com cor própria**, por usuário.
-- **Reembolso ligado à compra:** os dois saem dos totais. Estorno no cartão desconta do gasto.
-- **Lançamento manual** de gastos e ganhos, que se liga sozinho à linha do extrato quando ela chegar.
+Para o extrato consolidado do Santander (conta corrente e poupança no mesmo arquivo) existe um leitor próprio: a soma das linhas é conferida com os saldos que o banco imprime e, se não fechar, nada é importado. Transferências entre conta e poupança ficam fora dos totais, já que o dinheiro só mudou de lugar.
 
-### Visão do dinheiro
-- **Dashboard** com o mês atual, orçamento (alerta ao chegar perto e ao passar do limite), últimas transações e pendências.
-- **Análises:** entradas × saídas mês a mês, maior gasto, média diária e gasto por categoria. Gráficos feitos em HTML/CSS, sem biblioteca.
-- **Relatório anual ou mensal** exportado em **PDF** e **planilha (.xlsx)**, gerados no próprio servidor.
-- **Filtros** por período, origem, categoria e status, e busca por nome ou valor.
+Também entram:
+- comprovantes de Pix e boleto em PDF (valor, data, destinatário e identificador da transação);
+- fotos de nota fiscal, lidas pelo Google Gemini, com consulta do CNPJ para identificar o estabelecimento. A nota fica pendente até ser conferida e só então conta nos totais.
 
-### App no celular (PWA)
-- **Instalável** pelo navegador, com ícone e tela cheia, sem loja de aplicativos.
-- **Modo offline:** sem internet, o app mostra a última cópia dos dados, com transações, gráficos e totais funcionando. A cópia é atualizada toda vez que o app abre com internet.
-- **Gasto lançado offline** entra na lista como "aguardando envio" e vai para o banco sozinho quando a conexão volta, sem duplicar mesmo que o envio se repita.
-- **Português e inglês**, escolhido por usuário.
+Nada é contado duas vezes: arquivo repetido, linha já importada, pagamento de fatura que aparece no extrato da conta, nota fiscal ou lançamento manual que depois chega pelo extrato, tudo isso é reconhecido e ligado à transação certa. Antes de gravar, CPF, agência, conta e número de cartão são removidos das descrições.
+
+### Categorias e regras
+
+Quando uma transação é categorizada, o sistema guarda uma regra baseada nas palavras da descrição e a aplica nas próximas importações, além de sugerir a mesma categoria para transações parecidas que já estão no banco. Cada usuário tem as próprias categorias, com cor.
+
+Reembolsos podem ser ligados à compra original, e aí os dois saem dos totais. Estorno no cartão abate do gasto em vez de virar entrada. Gastos lançados à mão se ligam sozinhos à linha do extrato quando ela chega.
+
+### Dashboard, análises e relatórios
+
+- Dashboard com o mês atual, orçamento (avisa aos 80% e ao estourar), últimas transações e notas pendentes.
+- Análises de entradas e saídas por mês, maior gasto, média diária e gasto por categoria. Os gráficos são HTML e CSS, sem biblioteca.
+- Relatório anual ou de um mês em PDF e em planilha .xlsx, gerados no servidor.
+- Filtros por período, origem, categoria e status, e busca por descrição ou valor.
+
+### Celular e modo offline
+
+É um PWA: dá para instalar pelo navegador e usar como app, sem loja. Toda vez que o app abre com internet, ele guarda uma cópia dos dados no aparelho. Sem conexão, as telas usam essa cópia, e transações, gráficos e totais continuam funcionando; só exportar, importar e editar ficam bloqueados.
+
+Um gasto lançado offline aparece na lista como "aguardando envio" e é gravado no banco quando a conexão volta. Cada lançamento leva um identificador único, então reenviar não duplica.
+
+A interface tem português e inglês, escolhido por usuário.
 
 ### Segurança
-- Login com **cookie HttpOnly + SameSite=Strict** e token JWT de 24 h. Sair encerra a sessão em todos os aparelhos.
-- **Verificação em duas etapas (TOTP)** opcional, compatível com Google Authenticator e similares, com QR code e 8 códigos de recuperação. O segredo fica **criptografado (AES-256-GCM)** no banco.
-- **Esqueci a senha por e-mail:** link de uso único que vale 30 minutos, guardado só como hash, e limite de pedidos por e-mail e por dia. Toda troca de senha gera um e-mail de aviso.
-- **Bloqueio de tentativas de login** por conta e por aparelho.
-- Senhas com **BCrypt**, cabeçalhos de segurança (CSP, Referrer-Policy, Permissions-Policy) e arquivos enviados validados pelo conteúdo, com limites de tamanho e de páginas.
-- O servidor não fica exposto na internet: o acesso é só por uma rede privada (Tailscale), e o backup diário é criptografado e guardado fora do servidor.
 
----
+- Sessão em cookie HttpOnly e SameSite=Strict, com JWT de 24 horas. Sair encerra a sessão em todos os aparelhos.
+- Verificação em duas etapas (TOTP) opcional, compatível com Google Authenticator e similares, com 8 códigos de recuperação. O segredo é guardado cifrado com AES-256-GCM.
+- Recuperação de senha por e-mail com link de uso único válido por 30 minutos, guardado só como hash e com limite de pedidos. Toda troca de senha dispara um e-mail de aviso.
+- Bloqueio de tentativas de login por conta e por aparelho.
+- Senhas com BCrypt, cabeçalhos CSP, Referrer-Policy e Permissions-Policy, e arquivos validados pelo conteúdo, com limite de tamanho e de páginas.
+- Em produção a API não fica exposta na internet: o acesso é só pela rede privada do Tailscale, e o backup diário sai da máquina criptografado.
 
 ## Arquitetura
 
@@ -59,9 +63,9 @@ API REST - Java 21 + Spring Boot 4
 MySQL 8.4
 ```
 
-- **Front sem build e sem framework:** cada página carrega seus scripts em ordem. Os totais e gráficos são calculados no aparelho, e é isso que permite o modo offline completo.
-- **Back-end em camadas**, com as regras de negócio concentradas nos *services*: leitura de cada tipo de documento, categorização, deduplicação e relatórios.
-- **Banco versionado por migrações SQL** numeradas, além de um `schema.sql` que cria o banco do zero.
+O front não tem build nem framework; cada página carrega seus scripts em ordem. Como totais e gráficos são calculados no próprio aparelho, o modo offline funciona sem nenhuma versão reduzida das telas.
+
+No back-end, as regras ficam nos services: leitura de cada tipo de documento, categorização, deduplicação e relatórios. O banco evolui por migrações SQL numeradas, e o `schema.sql` cria a versão atual do zero.
 
 ## Tecnologias
 
@@ -73,30 +77,28 @@ MySQL 8.4
 | IA | Google Gemini (leitura de nota fiscal) |
 | Infra | Linux, systemd, Tailscale, nftables, backup criptografado com age |
 
-## Estrutura do projeto
+## Estrutura
 
 ```
 front/                  páginas, estilos, scripts, ícones, manifest e service worker
 back-end/finance-api/   API Spring Boot (Maven)
   db/schema.sql         cria o banco do zero
-  db/migracoes/         mudanças de banco numeradas
+  db/migracoes/         migrações numeradas
 documentacao/
-  GUIA-DO-PROGRAMADOR.txt   referência técnica detalhada
+  GUIA-DO-PROGRAMADOR.txt   referência técnica
 ```
 
 ## Rodando localmente
 
-Requisitos: **JDK 21** e **MySQL 8.4**.
+Precisa de JDK 21 e MySQL 8.4.
 
 1. Crie o banco com `back-end/finance-api/db/schema.sql` e um usuário próprio para a aplicação (passo a passo em `db/LEIA-ME-BANCO.md`).
 2. Copie `back-end/finance-api/.env.exemplo` para `.env` e preencha.
-3. Suba a API com `back-end/finance-api/iniciar-api-linux.sh` (ou `iniciar-api-windows.bat`). Ela fica em `127.0.0.1:8080`.
-4. Abra a pasta `front/` com um servidor estático na porta 5500 (por exemplo, o Live Server do VS Code).
+3. Suba a API com `back-end/finance-api/iniciar-api-linux.sh` (ou `iniciar-api-windows.bat`); ela escuta em `127.0.0.1:8080`.
+4. Sirva a pasta `front/` na porta 5500 (o Live Server do VS Code resolve).
 
-Os detalhes técnicos (endpoints, regras de domínio, configuração e segurança) estão em [documentacao/GUIA-DO-PROGRAMADOR.txt](documentacao/GUIA-DO-PROGRAMADOR.txt).
-
----
+Endpoints, regras de domínio, configuração e detalhes de segurança estão no [guia do programador](documentacao/GUIA-DO-PROGRAMADOR.txt).
 
 ## Licença
 
-© 2026 Felipe de Souza Casale. **Todos os direitos reservados.** Você pode ler o código e rodar localmente para estudo e avaliação pessoal, sem fins comerciais. Qualquer outro uso (comercial, copiar para outro projeto, redistribuir) exige autorização por escrito: abra uma issue. Veja [LICENSE](LICENSE).
+© 2026 Felipe de Souza Casale. Todos os direitos reservados. O código pode ser lido e executado localmente para estudo e avaliação pessoal, sem fins comerciais. Qualquer outro uso, como uso comercial, aproveitar partes em outro projeto ou redistribuir, depende de autorização por escrito; para pedir, abra uma issue. Texto completo em [LICENSE](LICENSE).
